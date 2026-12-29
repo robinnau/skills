@@ -44,6 +44,8 @@ flowchart TD
 | | `mail-to-ticket` | Proposes tickets from recent action mails, each in the registered repo whose clients match the sender; files only the ones you confirm. |
 | | `wrap` | Runs at session end: hands the session's knowledge to `wiki` and posts its state on its GitHub issue through the repo's comment operation. |
 | | `wiki` | Keeps a repo's wiki pages in its wiki folder (`wiki:` in `docs/agents/work.md`), committed on the session's branch: knowledge from `wrap`, `/wiki build` from the checkout, `/wiki tidy`. |
+| **Private projects** | `shape` | Turns an idea into a build-ready spec page in your second brain: finds or creates the project page, settles every open decision with you (a grill, a throwaway prototype), chunks the build order, and saves how you decided. Claude starts it when you describe something to build. |
+| | `build` | Builds a ready spec page in its project repo: claims it in the brain, builds chunk by chunk on one branch, test-first, one code review of the final diff, opens the PR and writes the result back. Asks nothing; never merges. |
 | **Code health** | `ask` | Answers questions about the codebase without changing any file. |
 | | `dependabot-review` | Checks every open Dependabot PR in parallel: does it break the build, could it change behaviour. |
 | | `delete-comment` | Deletes a repo's code comments: usage into `--help`, reasons into ADRs, hacks into issues, and a ratchet lets the count only drop. |
@@ -74,6 +76,13 @@ Each session on a ticket records its stage (`shape`, `prototype`, `implement`, `
 - claude.ai Microsoft 365 and Atlassian MCP; `gh`. Inside a repo also `acli` (`acli jira auth login`) and the `sentry` CLI (`sentry auth login`).
 - `/setup` run in each repo you work in: the registry `~/.claude/work/repos` gives the clients for meeting context and mails, and the repos checked for merged tickets left to clean up; `sentry:` (`<org>/<project>`) in the working-directory repo's `work.md` gives the Sentry group.
 - `SECOND_BRAIN`, the folder of your second brain, for the Goals group (optional).
+
+### `shape`, `build`
+
+- `SECOND_BRAIN`, the folder of your second brain: a git repo with an instruction file (`CLAUDE.md` or `AGENTS.md`) at its root that says how pages, sources and commits are written. In a cloud session: the brain attached as a repo, and `SECOND_BRAIN` in the environment's variables when a second repo is attached.
+- The `mattpocock-skills` plugin (`grilling`, `prototype`, `tdd`, `code-review`).
+- `build`: `gh`. The project repo sits next to the brain (cloned there when missing); in a cloud session you attach it, and create a new one yourself.
+- No `/setup`, config root or tracker in the project repo; a `test:` key there is used when it exists.
 
 ### `wrap`
 
