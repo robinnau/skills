@@ -1,6 +1,6 @@
 ## Workflow
 
-Every skill here serves one stage of one ticket workflow. Read [WORKFLOW.md](WORKFLOW.md) before changing `work`, `to-plan`, `send`, `ticket`, `wrap` or `brief`; change the skill and that file together.
+Every skill here serves one stage of one ticket workflow, or the private-project flow beside it (`shape`, `build`). Read [WORKFLOW.md](WORKFLOW.md) before changing `work`, `to-plan`, `send`, `ticket`, `wrap`, `brief`, `shape` or `build`; change the skill and that file together.
 
 ## Code comments
 

@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Turn an idea into a build-ready spec page in the second brain. Use when the user describes something they want built and decisions are still open. A thought to keep, a question, or a session on a ticket is not one.
+description: Turn an idea into a build-ready spec page in the second brain. Use when the user describes something they want built and decisions are still open; not for a thought to keep, a question, or a session on a ticket.
 argument-hint: "<idea or spec page>"
 ---
 
@@ -28,35 +28,35 @@ The project page, every page it links, and the repo's code when a checkout exist
 
 ## 3. Settle
 
-Settle every open part with the user. Pick what fits the question: `grilling` for a decision, `prototype` for one that needs to be seen or tried. Look up facts yourself; ask the user only what they alone decide.
+Settle every open part with the user, the repo included (`<owner/name>` of an existing one, or `new: <name>`). Pick what fits the question: `grilling` for a decision, `prototype` for one that needs to be seen or tried. Look up facts yourself; ask the user only what they alone decide.
 
-A prototype is throwaway: build it in a scratch folder outside the brain and outside the project repo, and record only its decision.
+A prototype is throwaway: it lives in a scratch folder outside the brain and the project repo, is committed nowhere, and only its decision is recorded.
 
-**Done when:** every build-ready part but the block is settled, and no question is open.
+**Done when:** every build-ready part but the build order is settled and no question is open.
 
 ## 4. Chunk
 
 More than one session of work → split the build order into numbered chunks, each runnable and checkable alone. Else the build order is one line.
 
-**Done when:** the build order is written.
+**Done when:** the build order is settled.
 
 ## 5. Write
 
 Show a short summary: what, the decisions, out of scope, the build order, the repo. On the user's yes:
 
 1. Write the spec page, and the project page for a new project, and link both ways.
-2. Save the user's dump and the decision trail as sources.
-3. Set `status: ready` and commit as the brain rules say.
+2. Save what the user said about the idea, in their words, and the decision trail, where the brain rules put raw material.
+3. Set `status: ready`, commit as the brain rules say, and push the brain.
 
-Stopped before the yes → write the page with `status: shaping` and its open questions, save the dump and the trail so far, commit. `/shape` again resumes there.
+Stopped before the yes → write the page with `status: shaping` and its open questions, save the user's words and the trail so far, commit and push. `/shape` again resumes there.
 
-**Done when:** the spec page is committed, build-ready with `status: ready`, or with `status: shaping` and its open questions.
+**Done when:** the spec page is pushed, build-ready with `status: ready`, or with `status: shaping` and its open questions.
 
 ## 6. Hand over
 
 Only for `status: ready`. Propose the build session and stop:
 
-- `start_session` exists → `title` = `<spec>`, prompt `Read <skills>/build/SKILL.md and follow it with <spec>`, `context: "fresh"`, `cwd` = the repo's checkout when one exists, else `<brain>`, `use_worktree: false`, `initiation: "own_initiative"`.
+- `start_session` exists → `initiation: "own_initiative"`, `context: "fresh"`, `title` = `<spec>`, `prompt` = `Read <skills>/build/SKILL.md and follow it with <spec>`, `background` = what the spec page builds, its path, `<brain>` and its `repo:`.
 - Else report the command: `/build <spec>`.
 
 **Done when:** the session is proposed or the command is reported.

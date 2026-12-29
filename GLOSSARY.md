@@ -62,22 +62,19 @@ Writing a session's state at its end, and handing its knowledge to the wiki skil
 What is known about one session at its start, keyed by session id.
 
 **Brain**:
-The user's notes repo: `$SECOND_BRAIN`; unset → the git root of the working folder. `shape` and `build` name no folder, file or page of a brain.
+The user's notes repo: `$SECOND_BRAIN`; unset → the git root of the working folder; no git root → the skill stops and asks. `shape` and `build` name no folder, file or page of a brain.
+
 **Brain rules**:
-The instruction file at the brain's root (`CLAUDE.md` or `AGENTS.md`). A skill that writes into the brain reads it on every run and writes pages, sources and commits the way it says.
+The instruction file at the brain's root (`CLAUDE.md` or `AGENTS.md`). A skill that writes into the brain reads it on every run and writes everything (pages, raw material, commits) the way it says. No such file → it asks once where pages go.
 
 **Project page**:
 The brain's page for one project.
 
 **Spec page**:
-The brain's page for one buildable thing (a new project, or a feature of an existing one), linked from and to its project page; the page with a `## Build` block. Its `status` runs `shaping`, `ready`, `building`, `built`.
-_Avoid_: ticket, plan
-
-**Build-ready**:
-A spec page with every part `skills/shape/SPEC-PAGE.md` lists and no open question. Only `/shape` sets `status: ready`; `/build` refuses anything else.
+The brain's page for one buildable thing (a new project, or a feature of an existing one), always linked from and to its project page. Found by its `## Build` block, whose `status` runs `shaping`, `ready`, `building`, `built`.
 
 **Chunk**:
-One step of a spec page's build order, runnable and checkable alone; one commit. Only when the work is more than one session.
+One step of a spec page's build order, runnable and checkable alone. Only when the work is more than one session.
 
-**Shape**, **build**:
-Two things each. A **stage** of `/work` on a ticket (`shape`, `implement`), and the skills `/shape` and `/build` for a spec page in the brain. Say "the shape stage" or "`/shape`".
+**Shape**:
+Two things. A **stage** of `/work` on a ticket, and the skill `/shape` for a spec page in the brain. Say "the shape stage" or "`/shape`".

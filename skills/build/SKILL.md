@@ -21,39 +21,41 @@ Build asks nothing once the spec is `ready`; the one exception is the yes for a 
 
 Find the spec page named `<spec>`. No name → list the spec pages with `status: ready` or `building`; the user picks.
 
-- Any other status → refuse, naming the status.
-- A build-ready part is missing → refuse and name each missing part; `/shape <spec>` settles them.
+- Any other status, or a build-ready part is missing → refuse: name the status and every missing part; `/shape <spec>` settles them.
 - `building` → this run **resumes**.
 
 **Done when:** one build-ready spec page with `status: ready` or `building` is read.
 
 ## 2. Repo
 
-- `repo: <owner/name>` → `<repo>` is its checkout among the session's folders, else the folder `<name>` next to the brain. Missing → Mac: `gh repo clone <owner/name>` next to the brain. Cloud: stop with ``attach `<owner/name>` ``.
-- `repo: new: <name>` → Mac: ask once, then next to the brain `gh repo create <name> --private --add-readme --clone`. Cloud: stop and say to create the repo and attach it.
+`<parent>` is the folder the brain sits in; `<checkout>` is the project repo's folder.
 
-**Done when:** `<repo>` is a checkout of `<owner/name>` with a commit on its default branch (`<base>`).
+- `repo: <owner/name>` → its checkout among the session's folders, else `<parent>/<name>`. Missing → Mac: `gh repo clone <owner/name> <parent>/<name>`. Cloud: stop with ``attach `<owner/name>` ``.
+- `repo: new: <name>` → Mac: ask once, then in `<parent>`: `gh repo create <name> --private --add-readme --clone`; `<owner/name>` = `gh repo view --json nameWithOwner -q .nameWithOwner` in `<parent>/<name>`. Cloud: stop and say to create the repo and attach it.
+
+`<base>` is the default branch: `git -C <checkout> symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`.
+
+**Done when:** `<checkout>` is a checkout of `<owner/name>` with a commit on `<base>`.
 
 ## 3. Claim
 
-Before any code: in the block set `status: building`, `branch: build/<spec>`, `repo: <owner/name>` where it said `new:`, and drop a `stuck:` line. Commit and push the brain.
+Before any code: in the block set `status: building`, `branch: build/<spec>`, `repo: <owner/name>` where it said `new:`, and remove a `stuck:` line. Commit and push the brain.
 
 **Done when:** the claim is pushed.
 
 ## 4. Build
 
-In `<repo>`, on the branch `build/<spec>` cut from `<base>` (it exists → check it out): build the whole spec, chunk by chunk in the spec's order, one commit per chunk, its subject `<n>: <chunk>`. A resumed run reads `git log <base>..build/<spec>` and goes on with the first chunk that has no commit; the brain holds no state per chunk.
+In `<checkout>`, after `git fetch origin`, on the branch `build/<spec>` (on origin → check it out; else cut it from `<base>`): build the whole spec, chunk by chunk in the spec's order, one commit per chunk, its subject `<n>: <chunk>`, pushed (`git push -u origin build/<spec>`). A resumed run reads `git log <base>..build/<spec>` and goes on with the first chunk that has no commit; the brain holds no state per chunk.
 
 Each chunk is built test-first with `tdd`. Its seams are the ones the spec's "how it is checked" names; they are confirmed, don't ask.
 
-**Done when:** every chunk has its commit.
+**Done when:** every chunk has its commit on origin.
 
 ## 5. Finish
 
-1. The repo's checks: `<skills>/setup/config.sh key test <repo>`; empty or `none:` → what the spec's "how it is checked" names.
-2. One `code-review` of the final diff, with `<base>` as the fixed point and the spec page as the spec. Fix what it finds; commit.
-3. `git push -u origin build/<spec>`.
-4. Open the PR: `gh api repos/<owner/name>/pulls -f title="<spec>" -f head="build/<spec>" -f base="<base>" -f body="<body>"`. The body: what was built, chunk by chunk, what it could not do, and the proof. Mac → the command the user runs locally and what to look at. Cloud → the test output, and screenshots for a UI.
+1. Run the repo's checks: the command `<skills>/setup/config.sh key test <checkout>` prints; empty or `none:` → what the spec's "how it is checked" names.
+2. One `code-review` of the final diff, with `<base>` as the fixed point and the spec page as the spec. Fix what it finds; commit and push.
+3. Open the PR, or reuse the branch's open one: `gh api repos/<owner/name>/pulls -f title="<spec>" -f head="build/<spec>" -f base="<base>" -f body="<body>" --jq .html_url`. The body: what was built, chunk by chunk, what it could not do, and the proof. Mac → how the user tests it locally. Cloud → the test output, and screenshots for a UI.
 
 **Done when:** the checks pass, the review's findings are fixed, and the PR is open.
 
