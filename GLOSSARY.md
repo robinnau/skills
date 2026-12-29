@@ -1,0 +1,62 @@
+# Work memory
+
+Agent sessions work the user's tickets and feed each repo's wiki; each day starts with a brief.
+
+## Language
+
+**Config root**:
+The folder whose `docs/agents/` describes a repo to the skills: the nearest folder up from the working directory with `docs/agents/issue-tracker.md`, never above the git root. Written by `/setup`; may be a subfolder (a frontend inside a larger repo). In a worktree, the same subpath inside it.
+
+**work.md key**:
+A `key: value` line in the leading block of the config root's `docs/agents/work.md` (the block ends at the first blank line or heading): `test:`, `sentry:` (`<org>/<project>`), `wiki:` (folder relative to the config root), `deploy:` (comma-separated command prefixes the Bash guard refuses). Every reader, the Bash guard included, reads them through `skills/setup/config.sh key`; a missing key means none.
+
+**Tracker operation**:
+One step of the work as a repo's tracker does it (find, view, create, claim, in review, done, reopen, blocked, comment, attachments, my open tickets, next ticket), under its fixed heading in `issue-tracker.md`. Skills name the operation, never a tracker; "none" means the repo has no such step, and so does a missing heading. `skills/setup/config.sh check` lists missing headings and a Claim operation that names no branch prefix.
+
+**Registry**:
+The machine's list of config roots, `~/.claude/work/repos`, one main-checkout path per line. Written only by `/setup`. Read for the **Registered clients** (`skills/ticket/SKILL.md`) by `/ticket` outside a repo, `/mail-to-ticket` and `/brief`, and by `/brief`'s offer to clean up merged tickets.
+_Avoid_: index, repo list
+
+**After-merge cleanup**:
+What runs once a ticket's PR is merged: the Done operation, then `skills/send/cleanup.sh` deletes the ticket worktree, the local and origin branch and the ticket's `.scratch/` and `.handoffs/` files. Refuses an unmerged PR; idempotent.
+
+**Client**:
+Who the work is for; a label on its issues (`docs/agents/work.md` § Clients → Label).
+_Avoid_: Kunde, project (when meaning the client)
+
+**Ticket**:
+One unit of work in a repo's tracker (a Jira ticket, a GitHub issue, …). `/ticket` files one through the create operation; `/work` starts one.
+
+**Split ticket**:
+A Jira ticket whose work an agent split into GitHub issues of the repo: a parent issue and its sub-issues, each linking the Jira key in its body. One branch `<prefix>/<KEY>`, one PR; the record is the parent's `## Plan`.
+
+**Issue**:
+A ticket that is a GitHub issue. Its state (To do, In work, In review, Done) is read from the issue itself: assignee, a PR that closes it, open or closed. No board holds it.
+_Avoid_: card, todo
+
+**Card ID**:
+The ID a migrated issue keeps in its title (`[SHOP-12]`). New issues get none.
+
+**Agent issue**:
+What Pocock's skills publish (specs, tickets, plans), where the repo's `docs/agents/issue-tracker.md` says: markdown under `.scratch/`, or GitHub issues linking the Jira ticket.
+
+**Wiki**:
+A repo's knowledge pages: the folder `docs/agents/work.md`'s `wiki:` key names, relative to the config root. Flat: the start page and the wiki pages side by side, old pages in `Archive/`. Written in the session's checkout and committed on its branch, so it ships with the PR. No `wiki:` → the repo has none.
+_Avoid_: vault
+
+**Start page**:
+`<Repo>.md` in the wiki folder (`<Repo>`: origin's repo name): describes the repo and links its wiki pages.
+_Avoid_: project note
+
+**Wiki page**:
+One topic of a repo, `<Topic>.md` in the wiki folder. Lasting knowledge only, edited in place.
+
+**State**:
+Where a branch stands, next steps, blockers: one comment on the session's issue, written by wrap through the repo's comment operation.
+_Avoid_: Stand note, status note, `## Now`
+
+**Wrap**:
+Writing a session's state at its end, and handing its knowledge to the wiki skill.
+
+**Session record**:
+What is known about one session at its start, keyed by session id.

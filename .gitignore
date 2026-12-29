@@ -1,0 +1,8 @@
+.DS_Store
+
+.scratch/
+.handoffs/
+
+# Output of a project-scope `npx skills add` in this repo
+.claude/skills/
+skills-lock.json

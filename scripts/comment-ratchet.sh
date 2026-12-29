@@ -1,0 +1,1 @@
+../skills/delete-comment/comment-ratchet.sh

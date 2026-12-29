@@ -1,0 +1,6 @@
+{
+  "name": "skills",
+  "description": "Carry one piece of work from an idea or a ticket to a merged PR (work, to-plan, send), plus a day brief, session wrap-up and wiki upkeep.",
+  "repository": "https://github.com/robinnau/skills",
+  "types": "./types/index.d.ts"
+}
