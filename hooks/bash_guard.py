@@ -8,8 +8,6 @@ Exit 2 with the reason on stderr refuses the command; exit 0 allows it. Never:
 - deploy: a program named *deploy*, a runner (npm, make, fly, ...) or gh workflow run given a *deploy* word,
   a command prefix in the `deploy:` key (comma-separated) of the config root's docs/agents/work.md, read by
   skills/setup/config.sh like every work.md key; a folder whose key config.sh cannot read refuses every command
-- push to the default branch: main, master or <remote>/HEAD, by name, HEAD, @, a bare push from it or to its upstream,
-  --all, --mirror, globs, git aliases; a target only known at run time ($VAR, $( ), xargs) is refused
 It parses the command like a shell (quotes, $( ), backticks, heredocs, ;, &&, |, subshells) and looks through
 eval, sh -c, env, sudo, xargs and other wrappers; a program only known at run time ($GIT, $(which gh))
 is checked as git and as gh; a command it cannot parse is refused. A script file the
@@ -242,7 +240,7 @@ def scan(command, ctx, depth=0):
 
 
 def layers(cmd, ctx, depth):
-    words, appended = cmd.words, False
+    words = cmd.words
     while True:
         at = 0
         while at < len(words) and (ASSIGNMENT.match(words[at]) or words[at] in KEYWORDS):
@@ -250,7 +248,7 @@ def layers(cmd, ctx, depth):
         words = words[at:]
         if not words:
             return
-        check(words, ctx, depth, appended)
+        check(words, ctx, depth)
         program = os.path.basename(words[0])
         if program in ("cd", "pushd"):
             change_dir(ctx, words[1:], cmd.sub)
@@ -264,7 +262,6 @@ def layers(cmd, ctx, depth):
             split = next((k for k, o in enumerate(opts) if o in ("-S", "--split-string")), -1)
             if program == "env" and split >= 0:
                 return scan(" ".join(words[split + 2:]), ctx, depth + 1)
-            appended = appended or program == "xargs"
             words = words[at + skip:]
             continue
         if program in SHELLS:
@@ -316,10 +313,10 @@ def secret(cmd):
             refuse("read or write secrets", f"it names the secrets file {word}")
 
 
-def check(words, ctx, depth, appended):
+def check(words, ctx, depth):
     if RUNTIME.search(words[0]):
         for program in ("git", "gh"):
-            check([program] + words[1:], ctx, depth, appended)
+            check([program] + words[1:], ctx, depth)
         return
     name = os.path.basename(words[0])
     if name == "bw":
@@ -327,7 +324,7 @@ def check(words, ctx, depth, appended):
     if name == "gh":
         check_gh(words)
     if name == "git":
-        check_git(words, ctx, depth, appended)
+        check_git(words, ctx, depth)
     if "deploy" in name.lower():
         refuse("deploy", f"{words[0]} is a deploy command")
     if name in RUNNERS and any("deploy" in w.lower() for w in words[1:]):
@@ -357,7 +354,7 @@ def check_gh(words):
         refuse("deploy", f"gh workflow run {' '.join(rest)} runs a deploy")
 
 
-def check_git(words, ctx, depth, appended):
+def check_git(words, ctx, depth):
     dirs, at = list(ctx["dirs"]), 1
     while at < len(words) and words[at].startswith("-"):
         option = words[at]
@@ -371,8 +368,6 @@ def check_git(words, ctx, depth, appended):
     if at >= len(words):
         return
     sub, rest = words[at], words[at + 1:]
-    if sub == "push":
-        return check_push(rest, dirs, appended)
     if depth > 10:
         raise ParseError("nested too deep")
     for d in dirs:
@@ -380,74 +375,7 @@ def check_git(words, ctx, depth, appended):
         if alias.startswith("!"):
             scan(alias[1:] + "".join(" " + shlex.quote(w) for w in rest), {"dirs": [d]}, depth + 1)
         elif alias:
-            check(["git"] + shlex.split(alias) + rest, {"dirs": [d]}, depth + 1, appended)
-
-
-PUSH = "push to the default branch"
-PUSH_VALUED = {"--repo", "-o", "--push-option", "--receive-pack", "--exec"}
-
-
-def check_push(args, dirs, appended):
-    if appended:
-        refuse(PUSH, "git push gets its targets from xargs, so they are only known at run time")
-    positional, delete, tags, k = [], False, False, 0
-    while k < len(args):
-        a = args[k]
-        k += 1
-        if a == "--":
-            positional += args[k:]
-            break
-        if a.startswith("-") and len(a) > 1:
-            if a in ("--all", "--mirror", "--branches"):
-                refuse(PUSH, f"git push {a} pushes every branch")
-            if a == "--delete" or re.match(r"^-[a-zA-Z]*d[a-zA-Z]*$", a):
-                delete = True
-            tags = tags or a == "--tags"
-            if a in PUSH_VALUED:
-                k += 1
-            continue
-        positional.append(a)
-    for a in positional:
-        if RUNTIME.search(a):
-            refuse(PUSH, f"the push target {a} is only known at run time")
-    remote, refspecs = (positional[0] if positional else None), positional[1:]
-    for d in dirs:
-        protected = default_branches(d, remote)
-        specs, bare = refspecs, False
-        if not specs and not delete and not tags:
-            if d and git_out(d, "config", "push.default") == "matching":
-                refuse(PUSH, "push.default is matching, so a bare git push pushes every branch")
-            configured = git_out(d, "config", "--get-all", f"remote.{remote or 'origin'}.push") if d else ""
-            specs, bare = (configured.splitlines() or ["HEAD"]), not configured
-        for spec in specs:
-            spec = spec[1:] if spec.startswith("+") else spec
-            if spec in ("", ":") or "*" in spec:
-                refuse(PUSH, f"the refspec {spec or ':'} pushes every matching branch")
-            src, _, dst = spec.partition(":")
-            dst = dst or src
-            if dst in ("HEAD", "@"):
-                if d is None:
-                    refuse(PUSH, "git push runs in a directory only known at run time")
-                dst = git_out(d, "symbolic-ref", "--short", "-q", "HEAD")
-            if dst.startswith("refs/heads/"):
-                dst = dst[len("refs/heads/"):]
-            if dst in protected:
-                refuse(PUSH, f"git push targets {dst}, a default branch")
-            if bare and dst:
-                upstream = git_out(d, "config", f"branch.{dst}.merge")
-                upstream = upstream[len("refs/heads/"):] if upstream.startswith("refs/heads/") else upstream
-                if upstream in protected:
-                    refuse(PUSH, f"git push sends {dst} to its upstream {upstream}, a default branch")
-
-
-def default_branches(d, remote):
-    names = {"main", "master"}
-    if d:
-        name = remote if remote and re.match(r"^[\w.-]+$", remote) else "origin"
-        head = git_out(d, "symbolic-ref", "--short", "-q", f"refs/remotes/{name}/HEAD")
-        if head.startswith(name + "/"):
-            names.add(head[len(name) + 1:])
-    return names
+            check(["git"] + shlex.split(alias) + rest, {"dirs": [d]}, depth + 1)
 
 
 CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "setup", "config.sh")

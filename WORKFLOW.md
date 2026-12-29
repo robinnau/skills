@@ -97,7 +97,7 @@ Each step runs the repo's tracker operation of the same name; the cells say what
 - **One reader.** `/to-plan` alone reads a ticket, routes it and runs the gate, for both trackers.
 - **Three gates, no other stops.** Spec agreed, local test, merge. Between them the skills run without asking again, unless stuck; replies on the PR are posted only after the user approves them.
 - **Skills that do the work run in their own session**, started in the worktree, when `start_session` exists. The brief hands over each skill's file, not its slash command: a started session cannot reach user-invoked skills.
-- **Never, in code.** [hooks/bash_guard.py](hooks/bash_guard.py) refuses merging a PR, deploying (and every command prefix in `work.md`'s `deploy:` key), reading secrets (`bw`, `.env`) and pushing to a default branch, whatever the prompt says. The merge gate stays the user's.
+- **Never, in code.** [hooks/bash_guard.py](hooks/bash_guard.py) refuses merging a PR, deploying (and every command prefix in `work.md`'s `deploy:` key) and reading secrets (`bw`, `.env`), whatever the prompt says. A push to a default branch is left to the host's branch protection ([ADR 0003](docs/adr/0003-the-guard-allows-pushes-to-the-default-branch.md)). The merge gate stays the user's.
 - **State lives in the tracker, never on a board.** An issue's state is read from the issue itself: `/work` assigns it, a PR with `Closes` makes it In review, the merge closes it. Jira status is set at claim, ship and merge, each by its operation (Claim, In review, Done). Nothing else moves a ticket.
 - **Cleans up after itself.** Until the merge the worktree and the branch stay, so the session can fix what comes back. After it, nothing of the ticket stays on the machine or on origin.
 
