@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 print_help() {
   cat <<'HELP'
-The one owner of a work session's stage: which ticket the session works on, its stage, and its links.
+The one owner of a ticket's stage: which ticket a session works on, its stage, and its links.
   stage.sh stages                  the stage names in order, one per line
   stage.sh set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--pr-url <url>] [--next <text>]
-  stage.sh show                    the session's status
-set keeps every stored value it is not given while the ticket stays the same; another ticket starts empty.
-A session's first set needs --ticket and --stage.
+  stage.sh show                    the status of the session's ticket
+The stage belongs to the ticket: set writes it to the record of every session of that ticket, so each shows the same.
+A session without a record stands for the ticket whose recorded branch is the working directory's branch: show prints
+that record, and set goes on from it.
+set keeps every stored value it is not given while the ticket stays the same; another ticket starts with what its
+sessions stored, else empty. A session's first set needs --stage, and --ticket unless its branch names one.
 File: <dir>/<session id>.md, lines `<key>: <value>` (ticket, stage, index, total, ticket-url, branch, pr-url, next, updated).
 <dir> is $WORK_STATUS_DIR, else ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/work-status. The session id is $CLAUDE_CODE_SESSION_ID.
 Without a session id nothing is stored: set and show print `none: <reason>`. A file untouched for 30 days is deleted by set.
@@ -29,6 +32,19 @@ file() {
 
 stored() { [ -f "$1" ] && sed -n "s/^$2: //p" "$1" | head -n 1; }
 
+records_with() {
+  local f
+  ls -t "$(dir)"/*.md 2>/dev/null | while IFS= read -r f; do
+    [ "$(stored "$f" "$1")" != "$2" ] || printf '%s\n' "$f"
+  done
+}
+
+record_of_branch() {
+  local branch
+  branch=$(git branch --show-current 2>/dev/null)
+  [ -n "$branch" ] && records_with branch "$branch" | head -n 1
+}
+
 index_of() {
   local i=0 s
   for s in $STAGES; do i=$((i + 1)); [ "$s" = "$1" ] && { echo "$i"; return 0; }; done
@@ -45,7 +61,8 @@ case $cmd in
   stages) printf '%s\n' $STAGES ;;
   show)
     f=$(file) || { echo "none: CLAUDE_CODE_SESSION_ID is unset or not a session id"; exit 0; }
-    [ -f "$f" ] || { echo "none: no stage recorded for this session"; exit 0; }
+    [ -f "$f" ] || f=$(record_of_branch)
+    [ -n "$f" ] || { echo "none: no stage recorded for this session"; exit 0; }
     cat "$f"; echo "file: $f" ;;
   set)
     given=" "
@@ -60,11 +77,12 @@ case $cmd in
     f=$(file) || { echo "none: CLAUDE_CODE_SESSION_ID is unset or not a session id"; exit 0; }
     mkdir -p "$(dir)" || { echo "error: cannot create $(dir)"; exit 1; }
     find "$(dir)" -maxdepth 1 -name '*.md' -mtime +30 -delete 2>/dev/null
-    old_ticket=$(stored "$f" ticket)
-    ticket=$(get ticket); ticket=${ticket:-$old_ticket}
+    held=$f; [ -f "$held" ] || held=$(record_of_branch)
+    ticket=$(get ticket); ticket=${ticket:-$(stored "$held" ticket)}
     [ -n "$ticket" ] || { echo "error: the session's first set needs --ticket and --stage"; exit 1; }
+    [ "$(stored "$held" ticket)" = "$ticket" ] || held=$(records_with ticket "$ticket" | head -n 1)
     for k in stage ticket-url branch pr-url next; do
-      case $given in *" $k "*) ;; *) [ "$ticket" != "$old_ticket" ] || put "$k" "$(stored "$f" "$k")" ;; esac
+      case $given in *" $k "*) ;; *) put "$k" "$(stored "$held" "$k")" ;; esac
     done
     stage=$(get stage)
     [ -n "$stage" ] || { echo "error: the session's first set needs --ticket and --stage"; exit 1; }
@@ -74,6 +92,9 @@ case $cmd in
     put updated "$(date '+%Y-%m-%d %H:%M')"
     tmp=$(mktemp "$(dir)/.stage.XXXXXX") || { echo "error: cannot write in $(dir)"; exit 1; }
     for k in $KEYS; do val=$(get "$k"); [ -z "$val" ] || printf '%s: %s\n' "$k" "$val"; done > "$tmp"
+    records_with ticket "$ticket" | while IFS= read -r other; do
+      [ "$other" = "$f" ] || { cp "$tmp" "$tmp.copy" && mv "$tmp.copy" "$other"; }
+    done
     mv "$tmp" "$f"
     cat "$f"; echo "file: $f" ;;
   *) usage ;;
