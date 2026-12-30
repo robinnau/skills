@@ -42,7 +42,8 @@ def checkout(origin):
 
 
 def stage(session, cwd, *args):
-    subprocess.run(["bash", STAGE, "set", *args], env=env_for(session), cwd=cwd, capture_output=True, check=True)
+    env = {**env_for(session), "WORK_LOG_DIR": tempfile.mkdtemp()}
+    subprocess.run(["bash", STAGE, "set", *args], env=env, cwd=cwd, capture_output=True, check=True)
 
 
 def lines(month):
