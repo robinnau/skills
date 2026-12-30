@@ -101,6 +101,6 @@ The body holds decisions and pointers; transcripts and secrets stay out.
 - next skill and why; `Confirmed:` set → "seams in `jira.md` § Seams are confirmed, don't ask again"
 - loose ends: skipped attachments, Jira quirks hit, questions for the reporter
 
-**Report**: the ticket (key or issue URL, title), status, next skill and why, `<workdir>`, loose ends, and the command to continue: `/<skill> <jira.md path or issue URL>`, or `none: steps in this session`.
+**Report**: the ticket (key or issue URL, title), status, next skill and why, `<workdir>`, loose ends, and the next step: `/<skill> <jira.md path or issue URL>`, or `none: steps in this session`. `/work` hands that step over (its § 5); run on its own, propose it as `<skills>/work/NEXT.md` says, in `<workdir>`.
 
 **Done when:** `gh issue view` shows the body's `## Plan` with the gate's outcome, or `jira.md` and the handoff exist with every handoff line a pointer or a loose end; and the report is shown.

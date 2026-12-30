@@ -4,7 +4,7 @@ How these skills carry one piece of work from an idea or a ticket to a merged PR
 
 ```
 /work <idea|ref> [notes]  start    resolve in this repo (an idea is filed as a ticket) → claim → place → plan (to-plan) → hand over
-<next skill>              shape    research, grill, or a prototype the user asked for; then /work again
+<next skill>              shape    research, grill, or a prototype the user asked for; then proposes /work again
 <next skill>              build    implement, tdd or diagnosing-bugs; checks; one code-review of the final diff
 the user                  verify   tests it locally; feedback goes back to build
 /send                     ship     commit, push, PR, In review operation; keeps the worktree
@@ -37,7 +37,7 @@ flowchart TD
     route -- "open design questions" --> grill["grill-with-docs"]:::pocock --> again
     route -- "too big or foggy" --> wayfinder["wayfinder"]:::pocock --> again
     route -- "multi-session" --> spec["grill-with-docs, to-spec,<br/>to-tickets"]:::pocock --> again
-    again["Decisions into the record;<br/>/work again"] --> plan
+    again["Decisions into the record;<br/>/work again, proposed"] --> plan
     route -- "buildable" --> gate1{"Gate 1: assumptions<br/>and seams confirmed"}:::gate
     gate1 -- "bug, cause unclear" --> diagnose["diagnosing-bugs"]:::pocock
     gate1 -- "bug, cause obvious" --> tdd["tdd: failing test first"]:::pocock
@@ -97,6 +97,7 @@ Each step runs the repo's tracker operation of the same name; the cells say what
 - **One reader.** `/to-plan` alone reads a ticket, routes it and runs the gate, for both trackers.
 - **Three gates, no other stops.** Spec agreed, local test, merge. Between them the skills run without asking again, unless stuck; replies on the PR are posted only after the user approves them.
 - **Skills that do the work run in their own session**, started in the worktree, when `start_session` exists. The brief hands over each skill's file, not its slash command: a started session cannot reach user-invoked skills.
+- **The next step is proposed, not named.** A session that ends where a command for a session of its own comes next (`/work <ref>` after a grill, `/build <spec>` after `/shape`) proposes that session; without `start_session` its report ends with the command, ready to run.
 - **Never, in code.** [hooks/bash_guard.py](hooks/bash_guard.py) refuses merging a PR, deploying (and every command prefix in `work.md`'s `deploy:` key) and reading secrets (`bw`, `.env`), whatever the prompt says. A push to a default branch is left to the host's branch protection ([ADR 0003](docs/adr/0003-the-guard-allows-pushes-to-the-default-branch.md)). The merge gate stays the user's.
 - **State lives in the tracker, never on a board.** An issue's state is read from the issue itself: `/work` assigns it, a PR with `Closes` makes it In review, the merge closes it. Jira status is set at claim, ship and merge, each by its operation (Claim, In review, Done). Nothing else moves a ticket.
 - **Cleans up after itself.** Until the merge the worktree and the branch stay, so the session can fix what comes back. After it, nothing of the ticket stays on the machine or on origin.
@@ -127,6 +128,7 @@ the user        check   checks the PR and merges
 | A repo's branch prefixes (every `<word>/` its Claim operation names) | `docs/agents/issue-tracker.md` in the repo's config root, read by `skills/setup/config.sh prefixes` |
 | Picking a ticket when `/work` gets none | [skills/work/PICKING.md](skills/work/PICKING.md) |
 | Resolve, claim, branch names, worktree | [skills/work/SKILL.md](skills/work/SKILL.md) |
+| Proposing the next step: the session card, or the command ready to run | [skills/work/NEXT.md](skills/work/NEXT.md) |
 | Reading a ticket, route table, gate, plan format | [skills/to-plan/SKILL.md](skills/to-plan/SKILL.md) |
 | Stages, the stage record (`stage.sh`), the finish (review, local test) | [skills/work/SKILL.md](skills/work/SKILL.md) |
 | The stage row above the prompt (reads `stage.sh show`; gates placed after `prototype`, `verify` and `ship`) | [hooks/stage-row.tsx](hooks/stage-row.tsx) |

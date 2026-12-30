@@ -88,7 +88,7 @@ Then the offers, only those that apply:
 - Action mails and at least one registered repo → `Reply "issues" to turn mails into tickets.`
 - `merged:` lines → `Reply "clean" or KEYs to run the after-merge cleanup.`
 - New or regressed Sentry issues → `Reply "fix all" or shortIds to run /sentry-fix.`
-- New Dependabot PRs → `/dependabot-review` checks them.
+- New Dependabot PRs → `/dependabot-review` checks them: propose it as `<skills>/work/NEXT.md` says, in the launch dir.
 
 Stop and wait.
 
