@@ -54,9 +54,6 @@ Stopped before the yes → write the page with `status: shaping` and its open qu
 
 ## 6. Hand over
 
-Only for `status: ready`. Propose the build session and stop:
-
-- `start_session` exists → `initiation: "own_initiative"`, `context: "fresh"`, `title` = `<spec>`, `prompt` = `Read <skills>/build/SKILL.md and follow it with <spec>`, `background` = what the spec page builds, its path, `<brain>` and its `repo:`.
-- Else report the command: `/build <spec>`.
+Only for `status: ready`. Propose `/build <spec>` as `<skills>/work/NEXT.md` says, and stop: `title` = `<spec>`, `background` = what the spec page builds, its path, `<brain>` and its `repo:`.
 
 **Done when:** the session is proposed or the command is reported.
