@@ -12,7 +12,8 @@ Each line: time, session, repo (origin's owner/repo of the working directory, el
 (the ticket and stage of the session's stage record, stage.sh show), text.
 A decision also holds options (every --option, at least one), pick, recommended (true or false) and tipped (what
 tipped it, empty when nothing was named); the other kinds take none of these.
-The session is --session, else $CLAUDE_CODE_SESSION_ID. Without a session id nothing is stored: add prints `none: <reason>`.
+The session is --session, else $CLAUDE_CODE_SESSION_ID. Without a session id, or without a config root for the
+working directory (setup/config.sh root), nothing is stored: add prints `none: <reason>`.
 Exit 0; 1 with `error: <cause>`; 2 on a usage error.
 HELP
 }
@@ -54,6 +55,8 @@ case $cmd in
       [ "$options$pick$recommended$tipped" = '[]' ] || { echo "error: --option, --pick, --recommended and --tipped belong to a decision"; exit 1; }
     fi
     [[ $session =~ ^[A-Za-z0-9_-]+$ ]] || { echo "none: no session id (--session or CLAUDE_CODE_SESSION_ID)"; exit 0; }
+    root=$("$here"/../setup/config.sh root) || { echo "$root"; exit 1; }
+    case $root in none:*) echo "$root"; exit 0 ;; esac
     now=$(date -u +%FT%TZ)
     origin=$(git remote get-url origin 2>/dev/null)
     repo=$(github_repo "$origin" || repo_name "$origin")

@@ -34,10 +34,14 @@ def run(*args, session="s-1", cwd=None, log=None):
     return p.returncode, p.stdout
 
 
-def checkout(origin):
+def checkout(origin=None, configured=True):
     d = tempfile.mkdtemp()
     subprocess.run(["git", "init", "-q", "-b", "main", d], check=True)
-    subprocess.run(["git", "-C", d, "remote", "add", "origin", origin], check=True)
+    if origin:
+        subprocess.run(["git", "-C", d, "remote", "add", "origin", origin], check=True)
+    if configured:
+        os.makedirs(os.path.join(d, "docs", "agents"))
+        open(os.path.join(d, "docs", "agents", "issue-tracker.md"), "w").write("## Tracker operations\n")
     return d
 
 
@@ -106,8 +110,14 @@ assert (last["session"], last["work"], last["stage"]) == ("s-9", "", ""), "a ses
 
 run("add", "--kind", "steer", "--text", "x", cwd=checkout("git@gitlab.example.com:team/tool.git"))
 assert lines("2027-01")[-1]["repo"] == "tool", "an origin outside GitHub gives the repo's name"
-run("add", "--kind", "steer", "--text", "x")
-assert lines("2027-01")[-1]["repo"] == "", "no repo"
+run("add", "--kind", "steer", "--text", "x", cwd=checkout())
+assert lines("2027-01")[-1]["repo"] == "", "no origin"
+
+written = len(lines("2027-01"))
+assert run("add", "--kind", "steer", "--text", "x")[1].startswith("none:"), "outside a repo nothing is stored"
+code, out = run("add", "--kind", "steer", "--text", "x", cwd=checkout("https://github.com/acme/notes.git", configured=False))
+assert code == 0 and out.startswith("none:"), "a repo without a config root stores nothing"
+assert len(lines("2027-01")) == written
 
 
 def path(name):

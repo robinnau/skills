@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: Wrap a session — hand its knowledge to the wiki skill (when the repo has a wiki) and post its state on the session's issue through the repo's comment operation. Needs a config root (/setup).
+description: Wrap a session — hand its knowledge to the wiki skill (when the repo has a wiki), post its state on the session's issue through the repo's comment operation, and append the user's steers and decisions to the work log. Needs a config root (/setup).
 argument-hint: "[session_id]"
 disable-model-invocation: true
 ---
@@ -9,10 +9,11 @@ disable-model-invocation: true
 
 `<skills>` is the folder that holds this skill's folder; the other skills of this set sit next to it.
 
-`/wrap` turns one session into two records for its repo:
+`/wrap` turns one session into three records, two for its repo and one for the user:
 
 - **knowledge**: lasting facts the session produced, handed to the `wiki` skill, which edits the pages in the repo's wiki folder (`wiki:` in `docs/agents/work.md`); no `wiki:` → no knowledge is written
 - **state**: one comment on the session's **issue** (the branch's GitHub issue), only through the repo's comment operation
+- **work log**: how the user worked with the session, its **steers** and **decisions**, appended to the work log on this machine by `<skills>/work/log.sh`
 
 The comment operation is `### Comment` under `## Tracker operations` in the config root's `docs/agents/issue-tracker.md`; the wiki rules are `## Wiki` in `docs/agents/work.md`. Read both before writing.
 
@@ -24,7 +25,7 @@ Run `<skills>/wrap/gather.sh [<session>]`. It prints:
 
 - `# SESSION`: `cwd`, `branch`, `started`, `config` (the `issue-tracker.md` to read), and `wiki` (the wiki folder) with `start` (its start page), or `wiki: none (<reason>)`.
 - `# GIT`: commits since the session's start, diff stat, uncommitted files.
-- `# TRANSCRIPT`: the session's prompts and replies, one line each.
+- `# TRANSCRIPT`: the session's prompts (`user:`) and replies (`claude:`), one line each; a question card as `asked: <question> [<options>] → <answer>`.
 - `# STATE`: the session's issue, the one `/work` claimed or else from the branch (`feature/<n>-<slug>`): `issue:` URL, `title:`, `status:` and its last comment; or `none: <reason>`.
 
 A `skip:` line → report it in one line and stop (no config root, or the session's folder is gone; the script has set the marker). An `error:` line → report it and stop.
@@ -62,13 +63,31 @@ Follow-ups:
 
 Decisions, knowledge and links only. Secrets, tokens, and transcript excerpts stay out.
 
-**Done when:** `wiki` returned (or there was no knowledge) and the state is drafted (or `# STATE` is `none:`).
+**Work log**, from the `user:` and `asked:` lines of `# TRANSCRIPT`: what the user did to the way of working. Two kinds of item:
+
+- **Steer**: the user tells the agent to work differently (a correction, a rule, a preference), or types a step the flow should have done by itself.
+- **Decision**: the user picks between options. It holds the options, the pick, whether the pick was the agent's recommendation (an option marked `(Recommended)`, or the one the agent argued for), and what tipped it when the user said so.
+
+A prompt that starts the task, continues it or answers a question without options is neither; what the agent did on its own is neither.
+
+Each item says how the work went, in one or two sentences of your own. It may name the repo, the ticket key or slug, the stage, skills, and the user's words about the way of working. It leaves out what the work was about: ticket text, names of people, hostnames and URLs, code, secrets.
+
+**Done when:** `wiki` returned (or there was no knowledge), the state is drafted (or `# STATE` is `none:`), and every `user:` and `asked:` line is sorted into a steer, a decision or neither.
 
 ## 3. Write
 
 State drafted → post it on the issue as the comment operation says (GitHub: `gh issue comment <issue> --body-file -`).
 
 A blocker goes into the comment. The blocked operation runs only when it needs no asking; otherwise name the blocker in the report, for the user to decide. An error → report it; the comment is lost for this run.
+
+Work-log items → one call each, run in the session's `cwd` (the item's repo and stage are read there):
+
+```bash
+<skills>/work/log.sh add --session <session: id> --kind steer --text "<the steer>"
+<skills>/work/log.sh add --session <session: id> --kind decision --text "<what was decided>" --option "<option>" --option "<option>" --pick "<the pick>" --recommended <yes|no> [--tipped "<what tipped it>"]
+```
+
+`note: already wrapped once` in `# SESSION` → `<skills>/work/log.sh show` holds the session's earlier items; append only the ones missing there. An `error:` or `none:` line → report it; that item is lost for this run.
 
 Then close the run:
 
@@ -78,8 +97,8 @@ Then close the run:
 
 Pass the `wiki:` folder only when `wiki` changed a page. It sets the marker `~/.cache/work-memory/<session>.wrapped`, then hands over to the wiki skill's `commit.sh --all`, which commits every change inside the wiki folder, and nothing else, on the session's branch (`wrap: <branch>`) and pushes, so the pages ship with the branch's PR. `uncommitted: <reason>` (default branch, detached HEAD, the branch's PR already merged) → the pages stay in the working tree; report it. `merged origin/<branch>` → origin's branch had moved and was merged in before the push. A `warn:` line means the pages are written but not committed or pushed; report it. An `error:` naming a merge conflict → the commit stays local and unpushed; report the conflicting files. Any other `error:` → fix the arguments as the message says and rerun.
 
-**Done when:** the comment is posted (or there was no state) and `write.sh` prints `marked:`.
+**Done when:** the comment is posted (or there was no state), every work-log item is appended (or there was none), and `write.sh` prints `marked:`.
 
 ## 4. Report
 
-One line: the wiki pages `wiki` returned and whether they were committed (an `uncommitted:` line as it came), the issue commented, or why nothing was; no state as `no state: <reason>` (`# STATE` `none:`, or the comment operation).
+One line: the wiki pages `wiki` returned and whether they were committed (an `uncommitted:` line as it came), the issue commented, or why nothing was; no state as `no state: <reason>` (`# STATE` `none:`, or the comment operation); the work-log items appended as `work log: <n> steers, <n> decisions`.
