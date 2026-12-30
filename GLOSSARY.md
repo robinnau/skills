@@ -60,3 +60,21 @@ Writing a session's state at its end, and handing its knowledge to the wiki skil
 
 **Session record**:
 What is known about one session at its start, keyed by session id. `skills/wrap/session.sh` owns it and the session's wrapped marker: `session_start`, `session_field`, `session_is_wrapped`, `session_mark_wrapped`.
+
+**Brain**:
+The user's notes repo: `$SECOND_BRAIN`; unset → the git root of the working folder; no git root → the skill stops and asks. `shape` and `build` name no folder, file or page of a brain.
+
+**Brain rules**:
+The instruction file at the brain's root (`CLAUDE.md` or `AGENTS.md`). A skill that writes into the brain reads it on every run and writes everything (pages, raw material, commits) the way it says. No such file → it asks once where pages go.
+
+**Project page**:
+The brain's page for one project.
+
+**Spec page**:
+The brain's page for one buildable thing (a new project, or a feature of an existing one), always linked from and to its project page. Found by its `## Build` block, whose `status` runs `shaping`, `ready`, `building`, `built`.
+
+**Chunk**:
+One step of a spec page's build order, runnable and checkable alone. Only when the work is more than one session.
+
+**Shape**:
+Two things. A **stage** of `/work` on a ticket, and the skill `/shape` for a spec page in the brain. Say "the shape stage" or "`/shape`".

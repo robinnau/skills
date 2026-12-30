@@ -101,6 +101,20 @@ Each step runs the repo's tracker operation of the same name; the cells say what
 - **State lives in the tracker, never on a board.** An issue's state is read from the issue itself: `/work` assigns it, a PR with `Closes` makes it In review, the merge closes it. Jira status is set at claim, ship and merge, each by its operation (Claim, In review, Done). Nothing else moves a ticket.
 - **Cleans up after itself.** Until the merge the worktree and the branch stay, so the session can fix what comes back. After it, nothing of the ticket stays on the machine or on origin.
 
+## Private projects: shape and build
+
+A second flow, beside the ticket workflow and without a tracker, a config root or `/setup`: the work is a **spec page** in the user's second brain (`$SECOND_BRAIN`), written the way the brain's own instruction file says.
+
+```
+/shape <idea>   shape   find or create the project page and the spec page → settle every build-ready part (grilling, prototype) → chunk → the user's yes → status: ready
+/build <spec>   build   claim in the brain (status: building) → one branch build/<spec>, one commit per chunk, tdd → checks, one code-review → PR → status: built
+the user        check   checks the PR and merges
+```
+
+- **Two stops.** The user's yes to shape's summary, and the PR. Build asks nothing in between; the one exception is the yes for a new repo on the Mac.
+- **State lives in the spec page's `## Build` block**: `status`, `branch`, `pr`, and `stuck` when a build stopped. Per chunk the state is the branch's commits, so a stopped build resumes from them.
+- **Shape writes only in the brain; build never merges.** In a cloud session the user attaches the project repo and creates a new one themself.
+
 ## Where things are defined
 
 | Thing | Single source |
@@ -120,3 +134,5 @@ Each step runs the repo's tracker operation of the same name; the cells say what
 | After-merge cleanup: the Done operation | [skills/send/SKILL.md § Merged](skills/send/SKILL.md) |
 | After-merge cleanup: worktree, branches, ticket files | [skills/send/cleanup.sh](skills/send/cleanup.sh) |
 | Wiki and issue comment at session end | [skills/wrap/SKILL.md](skills/wrap/SKILL.md) |
+| Brain, brain rules, spec page, `## Build` block, build-ready, decision trail | [skills/shape/SPEC-PAGE.md](skills/shape/SPEC-PAGE.md) |
+| Shaping a spec page; building one | [skills/shape/SKILL.md](skills/shape/SKILL.md); [skills/build/SKILL.md](skills/build/SKILL.md) |
