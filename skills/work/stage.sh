@@ -3,15 +3,19 @@ print_help() {
   cat <<'HELP'
 The one owner of a ticket's stage: which ticket a session works on, its stage, and its links.
   stage.sh stages                  the stage names in order, one per line
-  stage.sh set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--pr-url <url>] [--next <text>]
+  stage.sh set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--test-url <url>] [--pr-url <url>] [--next <text>]
   stage.sh show                    the status of the session's ticket
 <ref> is a ticket's key or issue URL; work without a ticket takes a slug that names it.
 The stage belongs to the ticket: set writes it to the record of every session of that ticket, so each shows the same.
 A session without a record stands for the ticket whose recorded branch is the working directory's branch: show prints
 that record, and set goes on from it.
 set keeps every stored value it is not given while the ticket stays the same; another ticket starts with what its
-sessions stored, else empty. A session's first set needs --stage, and --ticket unless its branch names one.
-File: <dir>/<session id>.md, lines `<key>: <value>` (ticket, stage, index, total, ticket-url, branch, pr-url, next, updated).
+sessions stored, else empty. An empty value takes its line out. A session's first set needs --stage, and --ticket
+unless its branch names one.
+--test-url is where the local test server answers while the user tests (http://localhost:4200); `--test-url ""` once
+it is stopped.
+File: <dir>/<session id>.md, lines `<key>: <value>` (ticket, stage, index, total, ticket-url, branch, test-url, pr-url,
+next, updated).
 <dir> is $WORK_STATUS_DIR, else ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/work-status. The session id is $CLAUDE_CODE_SESSION_ID.
 Without a session id nothing is stored: set and show print `none: <reason>`. A file untouched for 30 days is deleted by set.
 set appends a flow event to the work log (log.sh) when the ticket's stage changes (`stage: <from> → <to>`), and when
@@ -24,7 +28,7 @@ case ${1:-} in -h|--help) print_help; exit 0 ;; esac
 set -uo pipefail
 
 STAGES="shape prototype implement verify ship"
-KEYS="ticket stage index total ticket-url branch pr-url next updated"
+KEYS="ticket stage index total ticket-url branch test-url pr-url next updated"
 
 dir() { printf '%s' "${WORK_STATUS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/work-status}"; }
 
@@ -63,7 +67,7 @@ log_flow() {
   out=$("$(dirname "${BASH_SOURCE[0]}")"/log.sh add --kind flow --text "$1") || echo "warn: work log: ${out#error: }"
 }
 
-usage() { echo "usage: stage.sh stages | set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--pr-url <url>] [--next <text>] | show" >&2; exit 2; }
+usage() { echo "usage: stage.sh stages | set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--test-url <url>] [--pr-url <url>] [--next <text>] | show" >&2; exit 2; }
 
 cmd=${1:-}; [ $# -eq 0 ] || shift
 case $cmd in
@@ -77,7 +81,7 @@ case $cmd in
     given=" "
     while [ $# -gt 0 ]; do
       case $1 in
-        --stage|--ticket|--ticket-url|--branch|--pr-url|--next) [ $# -ge 2 ] || usage; put "${1#--}" "$2"; given="$given${1#--} "; shift 2 ;;
+        --stage|--ticket|--ticket-url|--branch|--test-url|--pr-url|--next) [ $# -ge 2 ] || usage; put "${1#--}" "$2"; given="$given${1#--} "; shift 2 ;;
         *) usage ;;
       esac
     done
@@ -91,7 +95,7 @@ case $cmd in
     [ -n "$ticket" ] || { echo "error: the session's first set needs --ticket and --stage"; exit 1; }
     [ "$(stored "$held" ticket)" = "$ticket" ] || held=$(records_with ticket "$ticket" | head -n 1)
     stage_before=$(stored "$held" stage) next_before=$(stored "$held" next)
-    for k in stage ticket-url branch pr-url next; do
+    for k in stage ticket-url branch test-url pr-url next; do
       case $given in *" $k "*) ;; *) put "$k" "$(stored "$held" "$k")" ;; esac
     done
     stage=$(get stage)

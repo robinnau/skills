@@ -37,6 +37,7 @@ export const parseRecord = (shown: string, stages: string[]): StageRecord | null
     stages,
     ticketUrl: values.get('ticket-url') ?? '',
     branch: values.get('branch') ?? '',
+    testUrl: values.get('test-url') ?? '',
     prUrl: values.get('pr-url') ?? '',
     next: values.get('next') ?? '',
   }
@@ -129,6 +130,7 @@ export const register: Register = on => {
     const { Box, Link, Text } = $.ui.resolve(e)
     const links = [
       { key: 'ticket', label: 'Ticket', href: held.ticketUrl },
+      { key: 'test', label: 'Test', href: held.testUrl },
       { key: 'pr', label: 'PR', href: held.prUrl },
     ].filter(link => link.href !== '')
 
