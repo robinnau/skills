@@ -3,7 +3,8 @@ print_help() {
   cat <<'HELP'
 Session hooks for the work memory, registered by the plugin's hooks/hooks.json. Reads the hook input JSON on stdin.
   hook.sh start   SessionStart: writes the session record, prints as context your open issues in origin's GitHub
-                  repo, the wiki pages (when work.md has `wiki:`) and the branch's .handoffs/ note (when one exists).
+                  repo, the wiki pages (when work.md has `wiki:`), the branch's .handoffs/ note (when one exists) and, when no
+                  stage is recorded for the session or its branch, how to record work without a ticket (stage.sh).
   hook.sh end     SessionEnd: starts a detached headless /wrap.
 Silent no-op without a config root for the session's folder (setup/config.sh), and inside a headless wrap (WRAP_RUNNING).
 HELP
@@ -38,7 +39,10 @@ case $1 in
     pages=$([ -n "$dir" ] && cd "$dir" 2>/dev/null && ls *.md 2>/dev/null | sed 's/\.md$//' | paste -sd, - | sed 's/,/, /g')
     [ -n "$pages" ] && echo "Wiki pages in $dir: $pages"
     k=$(git -C "$cwd" branch --show-current 2>/dev/null | grep -oE "$JIRA_KEY" | head -1)
-    [ -n "$k" ] && h=$(git -C "$cwd" rev-parse --show-toplevel)/.handoffs/HANDOFF-$k.md && [ -f "$h" ] && { echo "Handoff for $k (${h}):"; cat "$h"; } ;;
+    [ -n "$k" ] && h=$(git -C "$cwd" rev-parse --show-toplevel)/.handoffs/HANDOFF-$k.md && [ -f "$h" ] && { echo "Handoff for $k (${h}):"; cat "$h"; }
+    case $(cd "$cwd" && CLAUDE_CODE_SESSION_ID=$sid "$skills"/work/stage.sh show) in none:*)
+      echo "No stage is recorded for this session. If it changes code without /work, /shape or /build, record the work under a slug of 2-5 kebab-case words that names it: $skills/work/stage.sh set --ticket <slug> --stage implement, and --stage verify --next \"<the user's test>\" when you stop for their test." ;;
+    esac ;;
   end)
     session_is_wrapped "$sid" && exit 0
     has_typed_prompt "$(field .transcript_path)" || exit 0
