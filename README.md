@@ -56,7 +56,7 @@ Each session on a ticket records the ticket's stage (`shape`, `prototype`, `impl
 
 ## Work log
 
-A local record of how you work with the agents, as material for a review of your workflow: one JSON line per item in `work-log/<YYYY-MM>.jsonl` in the Claude config folder. `skills/work/stage.sh` appends a flow line when a ticket's stage changes or a session is stuck. `/wrap` appends your steers (you told an agent to work differently, or typed a step the flow should have done by itself) and your decisions (the options, your pick, whether it was the agent's recommendation, what tipped it). Only repos set up with `/setup` are logged. The files stay on the machine, say how the work went and not what it was about (no ticket text, names, URLs or code), and are deleted after 3 months. `skills/work/log.sh show` prints the log.
+A local record of how you work with the agents, as material for a review of your workflow: one JSON line per item in `work-log/<YYYY-MM>.jsonl` in the Claude config folder. `skills/work/stage.sh` appends a flow event when a ticket's stage changes or a session is stuck. `/wrap` appends your steers (you told an agent to work differently, or typed a step the flow should have done by itself) and your decisions (the options, your pick, whether it was the agent's recommendation, what tipped it). Only repos set up with `/setup` are logged. The files stay on the machine, say how the work went and not what it was about (no ticket text, names, URLs or code), and are deleted after 3 months. `skills/work/log.sh show` prints the log.
 
 ## Requirements
 

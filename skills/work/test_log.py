@@ -108,6 +108,22 @@ run("add", "--kind", "steer", "--text", "x", "--session", "s-9", cwd=shop)
 last = lines("2027-01")[-1]
 assert (last["session"], last["work"], last["stage"]) == ("s-9", "", ""), "a session without a stage record"
 
+run("add", "--kind", "steer", "--text", "x", "--stage", "shape", cwd=shop)
+assert lines("2027-01")[-1]["stage"] == "shape", "--stage names the stage the item happened in"
+written = len(lines("2027-01"))
+code, out = run("add", "--kind", "steer", "--text", "x", "--stage", "deploy", cwd=shop)
+assert code == 1 and "unknown stage deploy" in out and len(lines("2027-01")) == written
+
+stage("s-3", shop, "--ticket", "https://github.com/acme/shop/issues/7", "--stage", "shape")
+run("add", "--kind", "steer", "--text", "x", session="s-3", cwd=shop)
+assert lines("2027-01")[-1]["work"] == "#7", "an issue URL is logged as its number"
+stage("s-4", shop, "--ticket", "https://acme.example.net/browse/ACM-12", "--stage", "shape")
+run("add", "--kind", "steer", "--text", "x", session="s-4", cwd=shop)
+assert lines("2027-01")[-1]["work"] == "ACM-12", "a ticket URL is logged as its key"
+stage("s-5", shop, "--ticket", "ACM-5", "--stage", "verify", "--next", "stuck: a\nstage: ship")
+run("add", "--kind", "steer", "--text", "x", session="s-5", cwd=shop)
+assert lines("2027-01")[-1]["stage"] == "verify", "the stage is the record's stage line"
+
 run("add", "--kind", "steer", "--text", "x", cwd=checkout("git@gitlab.example.com:team/tool.git"))
 assert lines("2027-01")[-1]["repo"] == "tool", "an origin outside GitHub gives the repo's name"
 run("add", "--kind", "steer", "--text", "x", cwd=checkout())
@@ -138,6 +154,9 @@ assert lines("2027-02")[-1]["text"] == "stage: verify → ship", "a line goes in
 code, out = run("show")
 assert code == 0 and out == open(path("2027-01.jsonl")).read() + open(path("2027-02.jsonl")).read(), "show prints every line, oldest first"
 assert run("show", log=tempfile.mkdtemp())[1].startswith("none:"), "no log yet"
+code, out = run("show", "--session", "s-2")
+assert [json.loads(line)["text"] for line in out.splitlines()] == ["Asked for shorter reports."], "show --session prints one session's lines"
+assert run("show", "--session", "nobody")[1].startswith("none:"), "a session without lines"
 assert run("show", "extra")[0] == 2
 
 print("ok")

@@ -59,7 +59,7 @@ _Avoid_: Stand note, status note, `## Now`
 Writing a session's state at its end, handing its knowledge to the wiki skill, and appending the user's steers and decisions to the work log.
 
 **Work log**:
-How the user works with the agents, one JSON line per item in `work-log/<YYYY-MM>.jsonl` in the Claude config folder: on the machine only, across every repo with a config root, a month's file deleted 3 months later. Its items are flow events, steers and decisions, never what an agent did on its own. `skills/work/log.sh` is its one writer; no skill reads it.
+How the user works with the agents, one JSON line per item in `work-log/<YYYY-MM>.jsonl` in the Claude config folder: on the machine only, across every repo with a config root, a month's file deleted 3 months later. Its items are flow events, steers and decisions, never what an agent did on its own. `skills/work/log.sh` is its one writer; the skills only write it.
 
 **Flow event**:
 A work-log item: a ticket's stage changed, or a session is stuck. Appended by `stage.sh set`.

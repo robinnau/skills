@@ -70,7 +70,7 @@ Decisions, knowledge and links only. Secrets, tokens, and transcript excerpts st
 
 A prompt that starts the task, continues it or answers a question without options is neither; what the agent did on its own is neither.
 
-Each item says how the work went, in one or two sentences of your own. It may name the repo, the ticket key or slug, the stage, skills, and the user's words about the way of working. It leaves out what the work was about: ticket text, names of people, hostnames and URLs, code, secrets.
+Each item says how the work went, in one or two sentences of your own. It may name the repo, the ticket key or slug, the stage, skills, and the user's words about the way of working. It leaves out what the work was about: ticket text, names of people, hostnames and URLs, code, secrets. The rule holds for every text of an item: reword an option, a pick or a reason that breaks it.
 
 **Done when:** `wiki` returned (or there was no knowledge), the state is drafted (or `# STATE` is `none:`), and every `user:` and `asked:` line is sorted into a steer, a decision or neither.
 
@@ -83,11 +83,13 @@ A blocker goes into the comment. The blocked operation runs only when it needs n
 Work-log items → one call each, run in the session's `cwd` (the item's repo and stage are read there):
 
 ```bash
-<skills>/work/log.sh add --session <session: id> --kind steer --text "<the steer>"
-<skills>/work/log.sh add --session <session: id> --kind decision --text "<what was decided>" --option "<option>" --option "<option>" --pick "<the pick>" --recommended <yes|no> [--tipped "<what tipped it>"]
+<skills>/work/log.sh add --session <session: id> --kind steer --text "<the steer>" [--stage <stage>]
+<skills>/work/log.sh add --session <session: id> --kind decision --text "<what was decided>" --option "<option>" --option "<option>" --pick "<the pick>" --recommended <yes|no> [--tipped "<what tipped it>"] [--stage <stage>]
 ```
 
-`note: already wrapped once` in `# SESSION` → `<skills>/work/log.sh show` holds the session's earlier items; append only the ones missing there. An `error:` or `none:` line → report it; that item is lost for this run.
+`--stage`: the stage the work was in when the item happened (`shape`, `prototype`, `implement`, `verify`, `ship`), when the transcript shows it; left out, the item gets the ticket's stage of now.
+
+`note: already wrapped once` in `# SESSION` → `<skills>/work/log.sh show --session <session: id>` prints the items an earlier wrap appended; append only the ones missing there. An `error:` or `none:` line → report it; that item is lost for this run.
 
 Then close the run:
 
