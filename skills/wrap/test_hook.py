@@ -7,7 +7,7 @@ HOOK = os.path.join(HERE, "hook.sh")
 STAGE = os.path.join(HERE, "..", "work", "stage.sh")
 home = tempfile.mkdtemp()
 status_dir = tempfile.mkdtemp()
-env = {**os.environ, "HOME": home, "WORK_STATUS_DIR": status_dir}
+env = {**os.environ, "HOME": home, "WORK_STATUS_DIR": status_dir, "WORK_LOG_DIR": tempfile.mkdtemp()}
 env.pop("WRAP_RUNNING", None)
 env.pop("CLAUDE_CODE_SESSION_ID", None)
 

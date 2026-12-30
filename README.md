@@ -42,7 +42,7 @@ flowchart TD
 | | `send` | Ships the branch: commit by concern, push, open or reuse the PR (body from Pocock's `pr` template), move the ticket to review. Then watches the PR (in the app through Auto-fix): merges the base in on a conflict, fixes what review comments ask and posts the replies you approve; after the merge, the after-merge cleanup runs the Done operation, and one script removes the worktree, the local and origin branch and the ticket's files. |
 | **Daily** | `brief` | Day brief across all projects: meetings with context, action mails, Jira tickets on every site, your open GitHub issues, merged tickets left to clean up (offers the after-merge cleanup), goal steps from the second brain; inside a repo also last workday's notes, sprint changes, Sentry errors and Dependabot PRs. |
 | | `mail-to-ticket` | Proposes tickets from recent action mails, each in the registered repo whose clients match the sender; files only the ones you confirm. |
-| | `wrap` | Runs at session end: hands the session's knowledge to `wiki` and posts its state on its GitHub issue through the repo's comment operation. |
+| | `wrap` | Runs at session end: hands the session's knowledge to `wiki`, posts its state on its GitHub issue through the repo's comment operation, and appends your steers and decisions to the work log. |
 | | `wiki` | Keeps a repo's wiki pages in its wiki folder (`wiki:` in `docs/agents/work.md`), committed on the session's branch: knowledge from `wrap`, `/wiki build` from the checkout, `/wiki tidy`. |
 | **Private projects** | `shape` | Turns an idea into a build-ready spec page in your second brain: finds or creates the project page, settles every open decision with you (a grill, a throwaway prototype), chunks the build order, and saves how you decided. Claude starts it when you describe something to build. |
 | | `build` | Builds a ready spec page in its project repo: claims it in the brain, builds chunk by chunk on one branch, test-first, one code review of the final diff, opens the PR and writes the result back. Asks nothing once the spec is ready; never merges. |
@@ -53,6 +53,10 @@ flowchart TD
 ## In the Claude app
 
 Each session on a ticket records the ticket's stage (`shape`, `prototype`, `implement`, `verify`, `ship`) with `skills/work/stage.sh`, one file per session in the Claude config folder; every session of the ticket shows the same stage. Work without a ticket is recorded under a slug: a spec page's name for `shape` and `build`, else one the session picks. The plugin's stage row ([hooks/stage-row.tsx](hooks/stage-row.tsx)) reads it and shows, above the prompt, `<KEY> · 4/5 verify`, the stages with the three gates between them, which gate waits on you, the next step and links to the ticket and the PR; a session with no recorded stage for itself or its branch shows nothing.
+
+## Work log
+
+A local record of how you work with the agents, as material for a review of your workflow: one JSON line per item in `work-log/<YYYY-MM>.jsonl` in the Claude config folder. `skills/work/stage.sh` appends a flow event when a ticket's stage changes or a session is stuck. `/wrap` appends your steers (you told an agent to work differently, or typed a step the flow should have done by itself) and your decisions (the options, your pick, whether it was the agent's recommendation, what tipped it). Only repos set up with `/setup` are logged. The files stay on the machine, say how the work went and not what it was about (no ticket text, names, URLs or code), and are deleted after 3 months. `skills/work/log.sh show` prints the log.
 
 ## Requirements
 

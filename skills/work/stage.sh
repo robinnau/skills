@@ -14,6 +14,9 @@ sessions stored, else empty. A session's first set needs --stage, and --ticket u
 File: <dir>/<session id>.md, lines `<key>: <value>` (ticket, stage, index, total, ticket-url, branch, pr-url, next, updated).
 <dir> is $WORK_STATUS_DIR, else ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/work-status. The session id is $CLAUDE_CODE_SESSION_ID.
 Without a session id nothing is stored: set and show print `none: <reason>`. A file untouched for 30 days is deleted by set.
+set appends a flow event to the work log (log.sh) when the ticket's stage changes (`stage: <from> → <to>`), and when
+--next starts with `stuck:` and differs from the stored one (the --next text). An event that cannot be written →
+`warn: work log: <cause>`; the stage is set all the same.
 Exit 0; 1 with `error: <cause>`; 2 on a usage error.
 HELP
 }
@@ -55,6 +58,11 @@ index_of() {
 put() { printf -v "v_${1//-/_}" '%s' "$2"; }
 get() { local n="v_${1//-/_}"; printf '%s' "${!n:-}"; }
 
+log_flow() {
+  local out
+  out=$("$(dirname "${BASH_SOURCE[0]}")"/log.sh add --kind flow --text "$1") || echo "warn: work log: ${out#error: }"
+}
+
 usage() { echo "usage: stage.sh stages | set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--pr-url <url>] [--next <text>] | show" >&2; exit 2; }
 
 cmd=${1:-}; [ $# -eq 0 ] || shift
@@ -82,6 +90,7 @@ case $cmd in
     ticket=$(get ticket); ticket=${ticket:-$(stored "$held" ticket)}
     [ -n "$ticket" ] || { echo "error: the session's first set needs --ticket and --stage"; exit 1; }
     [ "$(stored "$held" ticket)" = "$ticket" ] || held=$(records_with ticket "$ticket" | head -n 1)
+    stage_before=$(stored "$held" stage) next_before=$(stored "$held" next)
     for k in stage ticket-url branch pr-url next; do
       case $given in *" $k "*) ;; *) put "$k" "$(stored "$held" "$k")" ;; esac
     done
@@ -97,6 +106,8 @@ case $cmd in
       [ "$other" = "$f" ] || { cp "$tmp" "$tmp.copy" && mv "$tmp.copy" "$other"; }
     done
     mv "$tmp" "$f"
-    cat "$f"; echo "file: $f" ;;
+    cat "$f"; echo "file: $f"
+    [ "$stage" = "$stage_before" ] || log_flow "stage: ${stage_before:+$stage_before → }$stage"
+    case $(get next) in stuck:*) [ "$(get next)" = "$next_before" ] || log_flow "$(get next)" ;; esac ;;
   *) usage ;;
 esac
