@@ -9,19 +9,18 @@ HELP
 }
 case ${1:-} in -h|--help) print_help; exit 0 ;; esac
 set -uo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")"/session.sh
 
-cache=~/.cache/work-memory
 sid=${1:-${CLAUDE_CODE_SESSION_ID:-}}
 if [ -z "$sid" ]; then
-  tx=$(ls -t ~/.claude/projects/"$(printf %s "$PWD" | sed 's#[/.]#-#g')"/*.jsonl 2>/dev/null | head -1)
+  tx=$(ls -t "$(transcript_dir "$PWD")"/*.jsonl 2>/dev/null | head -1)
   sid=$(basename "${tx:-}" .jsonl)
 else
   tx=$(find ~/.claude/projects -maxdepth 2 -name "$sid.jsonl" | head -1)
 fi
 [ -f "${tx:-}" ] || { echo "error: no transcript for session '${sid}'"; exit 1; }
-rec=$cache/$sid.json
-recf() { [ -f "$rec" ] && jq -r "$1 // empty" "$rec"; }
-skip() { echo "skip: $*"; mkdir -p "$cache"; touch "$cache/$sid.wrapped"; exit 0; }
+recf() { session_field "$sid" "$1"; }
+skip() { echo "skip: $*"; session_mark_wrapped "$sid"; exit 0; }
 
 cwd=$(recf .cwd); [ -z "$cwd" ] && cwd=$(jq -r 'select(.cwd) | .cwd' "$tx" | head -1)
 branch=$(jq -r 'select(.gitBranch) | .gitBranch' "$tx" | tail -1)
@@ -36,7 +35,7 @@ echo "session: $sid"
 echo "cwd: $cwd$([ -d "$cwd" ] || echo ' (gone)')"
 echo "branch: ${branch:-?}"
 echo "started: $started"
-[ -f "$cache/$sid.wrapped" ] && echo "note: already wrapped once"
+session_is_wrapped "$sid" && echo "note: already wrapped once"
 
 [ -d "$cwd" ] || skip "the session's folder $cwd is gone"
 root=$("$skills"/setup/config.sh root "$cwd") || { echo "$root"; exit 1; }

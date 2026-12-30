@@ -17,19 +17,17 @@ sid=$(field .session_id) cwd=$(field .cwd)
 [ -n "$sid" ] && [ -d "$cwd" ] || exit 0
 skills=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$skills"/setup/patterns.sh
+. "$skills"/wrap/session.sh
 root=$("$skills"/setup/config.sh root "$cwd") || exit 0
 case $root in none:*|'') exit 0 ;; esac
-cache=~/.cache/work-memory
-mkdir -p "$cache"
+cache=$(session_cache)
 remote=$(git -C "$cwd" remote get-url origin 2>/dev/null)
 ghrepo=$(github_repo "$remote")
 name=$(basename "${ghrepo:-$root}")
 
 case $1 in
   start)
-    rec=$cache/$sid.json
-    [ -f "$rec" ] || jq -n --arg start "$(date -u +%FT%TZ)" --arg head "$(git -C "$cwd" rev-parse HEAD 2>/dev/null)" \
-      --arg cwd "$cwd" --arg remote "$remote" '{start:$start, head:$head, cwd:$cwd, remote:$remote}' > "$rec"
+    session_start "$sid" "$cwd" "$remote"
     if [ -n "$ghrepo" ]; then
       if items=$(gh issue list --repo "$ghrepo" --state open --assignee @me --json title,url,labels -L 200 2>/dev/null); then
         echo "$name open work (issues in $ghrepo assigned to you):"
@@ -42,7 +40,7 @@ case $1 in
     k=$(git -C "$cwd" branch --show-current 2>/dev/null | grep -oE "$JIRA_KEY" | head -1)
     [ -n "$k" ] && h=$(git -C "$cwd" rev-parse --show-toplevel)/.handoffs/HANDOFF-$k.md && [ -f "$h" ] && { echo "Handoff for $k (${h}):"; cat "$h"; } ;;
   end)
-    [ -f "$cache/$sid.wrapped" ] && exit 0
+    session_is_wrapped "$sid" && exit 0
     has_typed_prompt "$(field .transcript_path)" || exit 0
     echo "== $(date +%F\ %T) $name $sid" >> "$cache/wrap.log"
     cd "$cwd" && WRAP_RUNNING=1 nohup claude -p "/wrap $sid" >> "$cache/wrap.log" 2>&1 < /dev/null &

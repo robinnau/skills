@@ -6,6 +6,7 @@ import os, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 WHERE, COMMIT = os.path.join(HERE, "where.sh"), os.path.join(HERE, "commit.sh")
 WRITE = os.path.join(HERE, "..", "wrap", "write.sh")
+SESSION = os.path.join(HERE, "..", "wrap", "session.sh")
 tmp = os.path.realpath(tempfile.mkdtemp())
 home, bin_dir = os.path.join(tmp, "home"), os.path.join(tmp, "bin")
 os.makedirs(home)
@@ -105,7 +106,7 @@ def test_commit_on_ticket_branch_commits_only_named_wiki_files_then_pushes():
 def test_write_marks_then_commits_every_wiki_change_not_the_code():
     code, out, err = run(WRITE, "s1", wiki, cwd=wt)
     assert code == 0 and out.startswith("marked: s1\ncommitted: ") and out.endswith("pushed\n"), (out, err)
-    assert os.path.exists(os.path.join(home, ".cache", "work-memory", "s1.wrapped"))
+    assert subprocess.run(["/bin/bash", "-c", '. "$0" && session_is_wrapped s1', SESSION], env={**os.environ, "HOME": home}).returncode == 0
     assert git("log", "-1", "--format=%s", cwd=wt) == "wrap: feature/1-x"
     assert git("status", "--porcelain", cwd=wt) == "?? src/", "--all: the wiki only"
     assert run(WRITE, "s9", wiki, "x", cwd=wt)[0] == 2, "usage"

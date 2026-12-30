@@ -11,12 +11,13 @@ set -uo pipefail
 launch=$PWD
 skills=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$skills"/setup/patterns.sh
+. "$skills"/wrap/session.sh
 root=$(git rev-parse --show-toplevel) || { echo "error: not a git repo"; exit 1; }
 cd "$root"
 today=$(date +%F)
 me=$(git config user.email)
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-tx=~/.claude/projects/$(printf %s "$main${launch#"$root"}" | sed 's#[/.]#-#g')
+tx=$(transcript_dir "$main${launch#"$root"}")
 localdate='(sub("\\.[0-9]+Z$";"Z") | sub("\\+00:00$";"Z") | fromdate | strflocaltime("%Y-%m-%d %H:%M"))'
 
 prompts() {
