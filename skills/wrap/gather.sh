@@ -2,6 +2,8 @@
 print_help() {
   cat <<'HELP'
 Raw material for /wrap: session, config root, wiki, git since start, condensed transcript, the session's issue.
+The transcript: one line per prompt (`user:`), reply (`claude:`) and question of a question card
+(`asked: <question> [<options>] → <answer>`).
 Usage: gather.sh [session_id]   (no id → $CLAUDE_CODE_SESSION_ID, the calling session; else newest transcript of $PWD)
 The STATE section's issue: the one /work claimed (session record), else the one the session's
 <prefix>/<n>-<slug> or <prefix>/<KEY> branch names (/work's issue-key.sh).
@@ -71,6 +73,9 @@ jq -r "select(.isSidechain != true and (.type==\"user\" or .type==\"assistant\")
       \"\(\$t) user: \(\$c | capture(\"<command-name>(?<n>[^<]*)</command-name>\").n) \((\$c | capture(\"<command-args>(?<a>[^<]*)</command-args>\").a | gsub(\"\\\\s+\";\" \") | .[0:400]) // \"\")\"
     elif (\$c|startswith(\"<\")) then empty
     else \"\(\$t) user: \(\$c | gsub(\"\\\\s+\";\" \") | .[0:400])\" end
+  elif .type==\"user\" and (.toolUseResult|type)==\"object\" and (.toolUseResult.answers|type)==\"object\" then
+    .toolUseResult as \$r | \$r.questions[]? |
+    \"\(\$t) asked: \(.question | gsub(\"\\\\s+\";\" \") | .[0:300]) [\([.options[]?.label] | join(\" | \"))] → \((\$r.answers[.question] // \"no answer\") | tostring | gsub(\"\\\\s+\";\" \") | .[0:300])\"
   elif .type==\"assistant\" then
     .message.content[]? | select(.type==\"text\") | \"\(\$t) claude: \(.text | gsub(\"\\\\s+\";\" \") | .[0:400])\"
   else empty end" "$tx" 2>/dev/null | tail -300
