@@ -4,6 +4,7 @@ export type StageRecord = {
   stages: string[]
   ticketUrl: string
   branch: string
+  testUrl: string
   prUrl: string
   next: string
 }

@@ -36,18 +36,21 @@ f = fields(out)
 assert code == 0 and f["ticket"] == "o/r#7" and f["stage"] == "shape" and f["index"] == "1" and f["total"] == "5"
 assert f["file"] == os.path.join(status_dir, "s-1.md")
 
-code, out = run("set", "--stage", "verify", "--next", "the user tests: npm run dev, open /settings")
+code, out = run("set", "--stage", "verify", "--test-url", "http://localhost:4200", "--next", "the user tests: open /settings")
 f = fields(out)
 assert f["stage"] == "verify" and f["index"] == "4" and f["branch"] == "feature/7-x", "keeps the branch"
-assert f["next"] == "the user tests: npm run dev, open /settings"
+assert f["next"] == "the user tests: open /settings" and f["test-url"] == "http://localhost:4200"
+assert fields(run("show")[1])["test-url"] == "http://localhost:4200", "show prints the local test link"
+assert fields(run("set", "--stage", "implement")[1])["test-url"] == "http://localhost:4200", "keeps the test url"
 
-code, out = run("set", "--stage", "ship", "--pr-url", "https://github.com/o/r/pull/9")
+code, out = run("set", "--stage", "ship", "--pr-url", "https://github.com/o/r/pull/9", "--test-url", "")
 f = fields(out)
 assert f["pr-url"] == "https://github.com/o/r/pull/9" and f["ticket"] == "o/r#7"
+assert "test-url" not in f and "test-url" not in fields(run("show")[1]), "an empty value takes the link out"
 
 code, out = run("set", "--ticket", "o/r#8", "--stage", "implement")
 f = fields(out)
-assert f["ticket"] == "o/r#8" and "branch" not in f and "pr-url" not in f, "another ticket starts empty"
+assert f["ticket"] == "o/r#8" and "branch" not in f and "pr-url" not in f and "test-url" not in f, "another ticket starts empty"
 
 assert run("set", "--stage", "deploy")[0] == 1, "unknown stage"
 assert run("set", "--bogus")[0] == 2, "usage error"
@@ -60,10 +63,11 @@ assert run("show", session="../x")[1].startswith("none:"), "a bad id stores noth
 
 run("set", "--ticket", "ACM-1", "--stage", "shape", "--branch", "feature/ACM-1", "--ticket-url", "https://t/ACM-1", session="a")
 run("set", "--ticket", "ACM-2", "--stage", "shape", "--branch", "feature/ACM-2", session="other-ticket")
-f = fields(run("set", "--ticket", "ACM-1", "--stage", "implement", "--next", "build it", session="b")[1])
+f = fields(run("set", "--ticket", "ACM-1", "--stage", "implement", "--next", "build it", "--test-url", "http://localhost:3000", session="b")[1])
 assert f["branch"] == "feature/ACM-1" and f["ticket-url"] == "https://t/ACM-1", "a ticket's next session keeps what an earlier one stored"
 f = fields(run("show", session="a")[1])
 assert f["stage"] == "implement" and f["next"] == "build it", "every session of a ticket shows the ticket's stage"
+assert f["test-url"] == "http://localhost:3000", "and its local test link"
 assert f["file"] == os.path.join(status_dir, "a.md")
 assert fields(run("show", session="other-ticket")[1])["stage"] == "shape", "another ticket keeps its stage"
 

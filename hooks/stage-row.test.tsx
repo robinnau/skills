@@ -15,6 +15,7 @@ const RECORDED = [
   'total: 5',
   'ticket-url: https://acme.atlassian.net/browse/ACM-42',
   'branch: feature/ACM-42',
+  'test-url: http://localhost:4200',
   'next: the user tests it locally',
   'updated: 2026-12-17 10:00',
   'file: /tmp/work-status/s1.md',
@@ -49,6 +50,7 @@ test('a session that ran stage.sh set shows its stage, gates and links', async (
     expect((await ui.find({ type: 'Text', text: /merge/ }))?.text).toBe('◇ merge')
     expect((await ui.find({ type: 'Text', text: /Next/ }))?.text).toBe('Next: the user tests it locally')
     expect((await ui.find({ type: 'Link', text: /Ticket/ }))?.text).toBe('Ticket')
+    expect((await ui.find({ type: 'Link', text: /Test/ }))?.text).toBe('Test')
     expect(await ui.find({ type: 'Link', text: /PR/ })).toBeUndefined()
     await ui.unmount()
   }
