@@ -18,6 +18,8 @@ Shape writes only in the brain. It creates no repo and writes no code in a proje
 
 Search the brain for the idea's project page and its spec page. None → new ones, written in step 5. A spec page with `status: shaping` → resume at its open questions.
 
+Record the stage under the spec page's name (a new page: the name it will get): `<skills>/work/stage.sh set --ticket <spec> --stage shape`.
+
 **Done when:** it is known which pages exist and which are new.
 
 ## 2. Read

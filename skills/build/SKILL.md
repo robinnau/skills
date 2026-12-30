@@ -39,7 +39,7 @@ Find the spec page named `<spec>`. No name → list the spec pages with `status:
 
 ## 3. Claim
 
-Before any code: in the block set `status: building`, `branch: build/<spec>`, `repo: <owner/name>` where it said `new:`, and remove a `stuck:` line. Commit and push the brain.
+Before any code: in the block set `status: building`, `branch: build/<spec>`, `repo: <owner/name>` where it said `new:`, and remove a `stuck:` line. Commit and push the brain. Record the stage: `<skills>/work/stage.sh set --ticket <spec> --stage implement --branch build/<spec>`.
 
 **Done when:** the claim is pushed.
 
@@ -55,7 +55,7 @@ Each chunk is built test-first with `tdd`. Its seams are the ones the spec's "ho
 
 1. Run the repo's checks: the command `<skills>/setup/config.sh key test <checkout>` prints; empty or `none:` → what the spec's "how it is checked" names.
 2. One `code-review` of the final diff, with `<base>` as the fixed point and the spec page as the spec. Fix what it finds; commit and push.
-3. Open the PR, or reuse the branch's open one: `gh api repos/<owner/name>/pulls -f title="<spec>" -f head="build/<spec>" -f base="<base>" -f body="<body>" --jq .html_url`. The body: what was built, chunk by chunk, what it could not do, and the proof. Mac → how the user tests it locally. Cloud → the test output, and screenshots for a UI.
+3. Open the PR, or reuse the branch's open one: `gh api repos/<owner/name>/pulls -f title="<spec>" -f head="build/<spec>" -f base="<base>" -f body="<body>" --jq .html_url`. The body: what was built, chunk by chunk, what it could not do, and the proof. Mac → how the user tests it locally. Cloud → the test output, and screenshots for a UI. Then `<skills>/work/stage.sh set --stage ship --pr-url <PR url> --next "the user checks and merges"`.
 
 **Done when:** the checks pass, the review's findings are fixed, and the PR is open.
 

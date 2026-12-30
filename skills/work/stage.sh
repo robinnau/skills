@@ -5,6 +5,7 @@ The one owner of a ticket's stage: which ticket a session works on, its stage, a
   stage.sh stages                  the stage names in order, one per line
   stage.sh set [--stage <name>] [--ticket <ref>] [--ticket-url <url>] [--branch <branch>] [--pr-url <url>] [--next <text>]
   stage.sh show                    the status of the session's ticket
+<ref> is a ticket's key or issue URL; work without a ticket takes a slug that names it.
 The stage belongs to the ticket: set writes it to the record of every session of that ticket, so each shows the same.
 A session without a record stands for the ticket whose recorded branch is the working directory's branch: show prints
 that record, and set goes on from it.

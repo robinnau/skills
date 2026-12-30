@@ -52,7 +52,7 @@ flowchart TD
 
 ## In the Claude app
 
-Each session on a ticket records the ticket's stage (`shape`, `prototype`, `implement`, `verify`, `ship`) with `skills/work/stage.sh`, one file per session in the Claude config folder; every session of the ticket shows the same stage. The plugin's stage row ([hooks/stage-row.tsx](hooks/stage-row.tsx)) reads it and shows, above the prompt, `<KEY> · 4/5 verify`, the stages with the three gates between them, which gate waits on you, the next step and links to the ticket and the PR; a session with no recorded stage for itself or its branch shows nothing.
+Each session on a ticket records the ticket's stage (`shape`, `prototype`, `implement`, `verify`, `ship`) with `skills/work/stage.sh`, one file per session in the Claude config folder; every session of the ticket shows the same stage. Work without a ticket is recorded under a slug: a spec page's name for `shape` and `build`, else one the session picks. The plugin's stage row ([hooks/stage-row.tsx](hooks/stage-row.tsx)) reads it and shows, above the prompt, `<KEY> · 4/5 verify`, the stages with the three gates between them, which gate waits on you, the next step and links to the ticket and the PR; a session with no recorded stage for itself or its branch shows nothing.
 
 ## Requirements
 
