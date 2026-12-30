@@ -11,15 +11,14 @@ case ${1:-} in -h|--help) print_help; exit 0 ;; esac
 set -euo pipefail
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: write.sh <session_id> [<wiki dir>]" >&2; exit 2; }
 sid=$1 dir=${2:-}
-cache=~/.cache/work-memory
+skills=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+. "$skills"/wrap/session.sh
 fail() { echo "error: $*" >&2; exit 1; }
 [ -n "$sid" ] || fail "session id is empty; pass the session: id gather.sh printed"
 [ -z "$dir" ] || [ -d "$dir" ] || fail "no wiki folder $dir"
 
-mkdir -p "$cache"
-touch "$cache/$sid.wrapped"
+session_mark_wrapped "$sid"
 echo "marked: $sid"
 
 [ -n "$dir" ] || exit 0
-skills=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 exec "$skills"/wiki/commit.sh "$dir" "wrap: $(git -C "$dir" branch --show-current)" --all

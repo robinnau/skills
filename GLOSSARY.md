@@ -59,7 +59,7 @@ _Avoid_: Stand note, status note, `## Now`
 Writing a session's state at its end, and handing its knowledge to the wiki skill.
 
 **Session record**:
-What is known about one session at its start, keyed by session id.
+What is known about one session at its start, keyed by session id. `skills/wrap/session.sh` owns it and the session's wrapped marker: `session_start`, `session_field`, `session_is_wrapped`, `session_mark_wrapped`.
 
 **Brain**:
 The user's notes repo: `$SECOND_BRAIN`; unset → the git root of the working folder; no git root → the skill stops and asks. `shape` and `build` name no folder, file or page of a brain.
