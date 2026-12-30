@@ -1,6 +1,6 @@
 # skills
 
-Claude Code skills that carry one piece of work from an idea or a ticket to a merged pull request. You type `/work` with a ticket, or with an idea, which becomes an issue first. The agent claims it, cuts a branch in its own worktree and picks a route: shape it (research, a grill, a prototype when you ask for one), diagnose a bug, or build it test-first. One review of the final diff, then you test it locally; `/send` commits, pushes, opens the PR and watches it until you merge, then cleans up after itself. The flow stops only where you have to decide, and it never merges.
+Claude Code skills that carry one piece of work from an idea or a ticket to a merged pull request. You type `/work` with a ticket, or with an idea, which becomes an issue first. The agent claims it, cuts a branch in its own worktree and picks a route: shape it (research, a grill, a prototype when you ask for one), diagnose a bug, or build it test-first. One review of the final diff, then you test it locally, on a server the session started for you; `/send` commits, pushes, opens the PR and watches it until you merge, then cleans up after itself. The flow stops only where you have to decide, and it never merges.
 
 - **Trackers:** GitHub issues and Jira, through `gh` and the Atlassian MCP. An issue's state is read from the issue itself; there is no board.
 - **Built from:** Markdown skills, Bash scripts with their tests (`python3 skills/<skill>/test_*.py`; `python3 scripts/test_comments.py` fails when the comment count rises), a glossary ([GLOSSARY.md](GLOSSARY.md)) that keeps the terms consistent, and Matt Pocock's skills, which do the work in each route.
@@ -21,7 +21,7 @@ flowchart TD
     proto --> spec
     spec --> build["Build test-first"]
     diagnose --> build
-    build --> review["Checks, one code review<br/>of the final diff"] --> verify{"You test it locally"}:::gate
+    build --> review["Checks, one code review<br/>of the final diff"] --> verify{"You test it locally, on the<br/>server the session started"}:::gate
     verify -- "feedback" --> build
     verify -- "works" --> send(["/send"]):::cmd --> pr["Commit, push, PR from<br/>the pr template"] --> watch["Watch the PR: merge the base in<br/>on a conflict, fix review comments"] --> merge{"You merge"}:::gate
     watch --> replies{"You approve<br/>each reply"}:::gate --> watch
@@ -35,7 +35,7 @@ flowchart TD
 
 | | Skill | What it does |
 | --- | --- | --- |
-| **Setup** | `setup` | Describes a repo (or a subfolder) for the skills: runs Pocock's setup, then writes the tracker operations and `docs/agents/work.md` (keys `test:`, `sentry:`, `wiki:`, `deploy:`; deploy, clients and wiki prose) and registers it. Safe to rerun. |
+| **Setup** | `setup` | Describes a repo (or a subfolder) for the skills: runs Pocock's setup, then writes the tracker operations and `docs/agents/work.md` (keys `test:`, `serve:`, `serve-url:`, `sentry:`, `wiki:`, `deploy:`; deploy, clients and wiki prose) and registers it. Safe to rerun. |
 | **Work loop** | `ticket` | Files a ticket through the repo's create operation (outside a repo: the registered repo whose client the text names), or starts, closes or reopens one through its operations. |
 | | `work` | Starts or resumes one piece of work in the repo you run it in: an idea (filed as a ticket first), a Jira ticket, a GitHub issue, or a Jira ticket split into GitHub issues. Claims it through the repo's tracker operations, cuts its worktree, runs `to-plan`, hands over, and stops at your gates until `/send`. On a shipped ticket it handles the PR's conflicts and review comments; on a merged one it runs the after-merge cleanup. |
 | | `to-plan` | Reads one ticket, routes it to the skill that takes it next, and has you confirm assumptions and seams once; plans go where the repo's `issue-tracker.md` says. `/work` runs it. |
@@ -52,7 +52,7 @@ flowchart TD
 
 ## In the Claude app
 
-Each session on a ticket records the ticket's stage (`shape`, `prototype`, `implement`, `verify`, `ship`) with `skills/work/stage.sh`, one file per session in the Claude config folder; every session of the ticket shows the same stage. Work without a ticket is recorded under a slug: a spec page's name for `shape` and `build`, else one the session picks. The plugin's stage row ([hooks/stage-row.tsx](hooks/stage-row.tsx)) reads it and shows, above the prompt, `<KEY> · 4/5 verify`, the stages with the three gates between them, which gate waits on you, the next step and links to the ticket and the PR; a session with no recorded stage for itself or its branch shows nothing.
+Each session on a ticket records the ticket's stage (`shape`, `prototype`, `implement`, `verify`, `ship`) with `skills/work/stage.sh`, one file per session in the Claude config folder; every session of the ticket shows the same stage. Work without a ticket is recorded under a slug: a spec page's name for `shape` and `build`, else one the session picks. The plugin's stage row ([hooks/stage-row.tsx](hooks/stage-row.tsx)) reads it and shows, above the prompt, `<KEY> · 4/5 verify`, the stages with the three gates between them, which gate waits on you, the next step and links to the ticket, the local test server and the PR; a session with no recorded stage for itself or its branch shows nothing.
 
 ## Requirements
 
@@ -62,7 +62,7 @@ Each session on a ticket records the ticket's stage (`shape`, `prototype`, `impl
 
 ### `work`, `to-plan`, `send`
 
-- `/setup` run in the repo (or the subfolder you work in): its tracker operations say how tickets are found, claimed and named; `test:` in its `work.md` is the command your local test runs. `gh`; the claude.ai Atlassian MCP for Jira tickets.
+- `/setup` run in the repo (or the subfolder you work in): its tracker operations say how tickets are found, claimed and named; `test:` in its `work.md` is the command that runs the repo's checks, `serve:` and `serve-url:` the local test server and where it answers. `gh`; the claude.ai Atlassian MCP for Jira tickets.
 - The `mattpocock-skills` plugin for the skills `/to-plan` routes to, from Matt Pocock's own marketplace: `claude plugin marketplace add mattpocock/skills`, then `claude plugin install mattpocock-skills@mattpocock`.
 - All skills of this repo installed side by side (the plugin does that): they call each other's files through their shared parent folder.
 

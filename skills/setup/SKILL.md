@@ -78,7 +78,9 @@ Fill each from what the repo uses (`gh`, the claude.ai Atlassian connector, `az 
 Write `docs/agents/work.md`: a leading block of `key: value` lines (scripts read it; the first blank line or heading ends it), then prose for agents.
 
 ```markdown
-test: <the command your local test runs>
+test: <the command that runs the repo's checks>
+serve: <the command that starts the local test server>
+serve-url: <where that server answers, e.g. http://localhost:3000>
 sentry: <org>/<project>
 wiki: <wiki folder, relative to this folder>
 deploy: <command prefixes that deploy, comma-separated>
@@ -99,7 +101,7 @@ deploy: <command prefixes that deploy, comma-separated>
 <rules for wiki pages; only when wiki: is set>
 ```
 
-A key the repo lacks → leave its line out (a missing key means none). Propose `test:` from the repo (package.json scripts, a Makefile, a `*.sln`), `sentry:` only when the user names a project, `wiki:` only when the repo keeps a wiki. Ask for `deploy:` (optional): the command prefixes that deploy this repo, e.g. `vercel --prod, ./ops/release.sh`, proposed from the repo's scripts and § Deploy; the Bash guard refuses every command that starts with one (programs and runner words named `*deploy*` it refuses anyway). No clients → leave the table out. On a rerun an existing `deploy:` line stays, like every key line (see Rerun above).
+A key the repo lacks → leave its line out (a missing key means none). Propose `test:` from the repo (package.json scripts, a Makefile, a `*.sln`), `serve:` and `serve-url:` from its start script and the port that prints (nothing to serve → neither), `sentry:` only when the user names a project, `wiki:` only when the repo keeps a wiki. Ask for `deploy:` (optional): the command prefixes that deploy this repo, e.g. `vercel --prod, ./ops/release.sh`, proposed from the repo's scripts and § Deploy; the Bash guard refuses every command that starts with one (programs and runner words named `*deploy*` it refuses anyway). No clients → leave the table out. On a rerun an existing `deploy:` line stays, like every key line (see Rerun above).
 
 **Done when:** `<skills>/setup/config.sh key test` prints the test command (or nothing, when the user has none).
 

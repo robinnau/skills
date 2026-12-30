@@ -6,7 +6,7 @@ How these skills carry one piece of work from an idea or a ticket to a merged PR
 /work <idea|ref> [notes]  start    resolve in this repo (an idea is filed as a ticket) → claim → place → plan (to-plan) → hand over
 <next skill>              shape    research, grill, or a prototype the user asked for; then proposes /work again
 <next skill>              build    implement, tdd or diagnosing-bugs; checks; one code-review of the final diff
-the user                  verify   tests it locally; feedback goes back to build
+the user                  verify   tests it on the local test server the session started; feedback goes back to build
 /send                     ship     commit, push, PR, In review operation; keeps the worktree
 the session               watch    merges the base in on a conflict, fixes review comments (replies after approval)
 merge                     close    the user merges; the after-merge cleanup: Done operation, worktree, branches, ticket files
@@ -44,7 +44,7 @@ flowchart TD
     gate1 -- "concrete" --> implement["implement"]:::pocock
     gate1 -- "no code: verify, a mail, a setting" --> steps["The plan's steps,<br/>in the /work session"]
 
-    diagnose & tdd & implement --> checks["The repo's checks"] --> review["code-review of the final diff,<br/>fresh sub-agents"]:::pocock --> gate2{"Gate 2: the user tests it locally"}:::gate
+    diagnose & tdd & implement --> checks["The repo's checks"] --> review["code-review of the final diff,<br/>fresh sub-agents"]:::pocock --> serve["Start the local test server,<br/>its link in the stage record"] --> gate2{"Gate 2: the user tests it locally"}:::gate
     checks -- "still failing after three rounds,<br/>or can't run" --> stuck{"Stuck: what is missing"}:::gate
     gate2 -- "feedback" --> implement
     gate2 -- "works" --> send
@@ -66,7 +66,7 @@ flowchart TD
 Each stage has a goal and a done line in [skills/work/SKILL.md § Stages](skills/work/SKILL.md#stages); the skills decide how to get there. The user closes three gates, and nothing else stops the work but replies on the PR, which wait for their approval:
 
 1. **Spec agreed**: `/to-plan`'s gate (assumptions and seams, confirmed once), or a grill they answered to the end. A grill's decisions go into the record in full, not as a summary.
-2. **Local test**: the building session stops with the command to run and what to look at; `/send` only after they say it works.
+2. **Local test**: the building session starts the repo's local test server, records its link in the stage, and stops with the link and what to look at. It changes no file while they test, and stops the server once they say it works; `/send` only after that.
 3. **Merge**: the PR review is theirs.
 
 Besides the gates the work stops only when it is **stuck**: the checks still fail after three rounds, a check can't run, or the plan doesn't hold; the session says what is missing.
@@ -122,7 +122,7 @@ the user        check   checks the PR and merges
 |---|---|
 | Terms | [GLOSSARY.md](GLOSSARY.md) |
 | Tracker operations (find, view, create, claim and branch prefix, in review, done, reopen, blocked, comment, attachments, my open tickets, next ticket) | `docs/agents/issue-tracker.md` in the repo's config root |
-| Test command, Sentry target, wiki folder, deploy commands (keys `test:`, `sentry:`, `wiki:`, `deploy:`), deploy prose, clients | `docs/agents/work.md` in the repo's config root |
+| Checks command, local test server and its URL, Sentry target, wiki folder, deploy commands (keys `test:`, `serve:`, `serve-url:`, `sentry:`, `wiki:`, `deploy:`), deploy prose, clients | `docs/agents/work.md` in the repo's config root |
 | Config root lookup, `work.md` keys, the registry, the tracker operations check | [skills/setup/config.sh](skills/setup/config.sh); written by [skills/setup/SKILL.md](skills/setup/SKILL.md) |
 | Origin URL → `owner/repo`, the `<KEY>` pattern, a checkout's main checkout | [skills/setup/patterns.sh](skills/setup/patterns.sh) |
 | A repo's branch prefixes (every `<word>/` its Claim operation names) | `docs/agents/issue-tracker.md` in the repo's config root, read by `skills/setup/config.sh prefixes` |
@@ -131,6 +131,7 @@ the user        check   checks the PR and merges
 | Proposing the next step: the session card, or the command ready to run | [skills/work/NEXT.md](skills/work/NEXT.md) |
 | Reading a ticket, route table, gate, plan format | [skills/to-plan/SKILL.md](skills/to-plan/SKILL.md) |
 | Stages, the stage record (`stage.sh`), the finish (review, local test) | [skills/work/SKILL.md](skills/work/SKILL.md) |
+| The user's local test: starting the local test server, its link, stopping it | [skills/work/VERIFY.md](skills/work/VERIFY.md) |
 | The stage row above the prompt (reads `stage.sh show`; gates placed after `prototype`, `verify` and `ship`) | [hooks/stage-row.tsx](hooks/stage-row.tsx) |
 | Commit, PR, In review, the PR's watch (conflicts, review comments), Done after merge | [skills/send/SKILL.md](skills/send/SKILL.md) |
 | After-merge cleanup: the Done operation | [skills/send/SKILL.md § Merged](skills/send/SKILL.md) |

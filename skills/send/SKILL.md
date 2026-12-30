@@ -27,6 +27,7 @@ For commit messages, PR title, PR body, PR replies, and anything written to a tr
 ## 1. Preflight
 
 - `<config>` = `<skills>/setup/config.sh root`. It prints `none: …` → stop: `/send needs this repo's config: run /setup here (or in the subfolder you work in).`
+- A local test server this session started for the user's test (`<skills>/work/VERIFY.md`) still runs → stop it by its task id, then `<skills>/work/stage.sh set --test-url ""`.
 - `<git-root>` = `git rev-parse --show-toplevel`; `<branch>` = `git branch --show-current`; `<origin>` = `gh repo view --json nameWithOwner -q .nameWithOwner`.
 - `git diff --cached --name-status` lists anything but pure renames (`R100`) → stop and ask: unstage (`git restore --staged .`) or say how to treat them. Pure renames join the change set; commit them as prep.
 - Change set: `git status --porcelain --untracked-files=all`, minus every path under `.scratch/` or `.handoffs/` — the ticket's local tracker, never committed. Empty → decided after `<KEY>` below.

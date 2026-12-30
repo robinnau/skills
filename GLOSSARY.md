@@ -8,7 +8,11 @@ Agent sessions work the user's tickets and feed each repo's wiki; each day start
 The folder whose `docs/agents/` describes a repo to the skills: the nearest folder up from the working directory with `docs/agents/issue-tracker.md`, never above the git root. Written by `/setup`; may be a subfolder (a frontend inside a larger repo). In a worktree, the same subpath inside it.
 
 **work.md key**:
-A `key: value` line in the leading block of the config root's `docs/agents/work.md` (the block ends at the first blank line or heading): `test:`, `sentry:` (`<org>/<project>`), `wiki:` (folder relative to the config root), `deploy:` (comma-separated command prefixes the Bash guard refuses). Every reader, the Bash guard included, reads them through `skills/setup/config.sh key`; a missing key means none.
+A `key: value` line in the leading block of the config root's `docs/agents/work.md` (the block ends at the first blank line or heading): `test:` (the command that runs the repo's checks), `serve:` and `serve-url:` (the command that starts the **local test server**, and where it answers), `sentry:` (`<org>/<project>`), `wiki:` (folder relative to the config root), `deploy:` (comma-separated command prefixes the Bash guard refuses). Every reader, the Bash guard included, reads them through `skills/setup/config.sh key`; a missing key means none.
+
+**Local test server**:
+The repo's app, started by the session that changed the code, from the ticket worktree, for the user's test at the `verify` stage; its link is `test-url` in the stage record. `skills/work/VERIFY.md` says how it is started and stopped.
+_Avoid_: dev server, preview
 
 **Tracker operation**:
 One step of the work as a repo's tracker does it (find, view, create, claim, in review, done, reopen, blocked, comment, attachments, my open tickets, next ticket), under its fixed heading in `issue-tracker.md`. Skills name the operation, never a tracker; "none" means the repo has no such step, and so does a missing heading. `skills/setup/config.sh check` lists missing headings and a Claim operation that names no branch prefix.

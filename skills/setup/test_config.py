@@ -29,7 +29,7 @@ web = os.path.join(repo, "src/client/web")
 os.makedirs(os.path.join(web, "app/deep"))
 os.makedirs(os.path.join(repo, "other"))
 write(os.path.join(repo, "docs/agents/issue-tracker.md"), "# tracker\n")
-write(os.path.join(repo, "docs/agents/work.md"), "test: npm test\nsentry: org/proj\nwiki:  wiki/  \n\ndeploy: below-a-blank-line\n## Deploy\n")
+write(os.path.join(repo, "docs/agents/work.md"), "test: npm test\nserve-url: http://localhost:4200\nserve: npm start\nsentry: org/proj\nwiki:  wiki/  \n\ndeploy: below-a-blank-line\n## Deploy\n")
 write(os.path.join(web, "docs/agents/issue-tracker.md"), "# web tracker\n")
 write(os.path.join(web, "docs/agents/work.md"), "test: dotnet test\r\nsentry:\n# Deploy\nwiki: below-a-heading\n")
 git("init", "-q", "-b", "main", cwd=repo)
@@ -57,6 +57,8 @@ assert run("root", os.path.join(tmp, "nope"))[0] == 1, "missing dir is an error"
 assert run("root", os.path.join(tmp, "nope"))[1].startswith("error: ")
 
 assert run("key", "test", cwd=repo) == (0, "npm test\n")
+assert run("key", "serve", cwd=repo) == (0, "npm start\n"), "a key that starts another key's name"
+assert run("key", "serve-url", cwd=repo) == (0, "http://localhost:4200\n"), "a value with colons"
 assert run("key", "wiki", cwd=os.path.join(repo, "other")) == (0, "wiki/\n"), "trimmed"
 assert run("key", "sentry", repo) == (0, "org/proj\n"), "dir as argument"
 assert run("key", "deploy", cwd=repo) == (0, ""), "a blank line ends the block"
