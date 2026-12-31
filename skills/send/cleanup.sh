@@ -21,6 +21,7 @@ set -uo pipefail
 
 [ $# -ge 2 ] && [ $# -le 3 ] && [ -n "$2" ] || { echo "usage: cleanup.sh <KEY> <branch> [<repo>]" >&2; exit 2; }
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/setup/patterns.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/pr.sh"
 is_ticket_key "$1" || { echo "usage: <KEY> is a Jira key or <n>-<slug>: $1" >&2; exit 2; }
 key=$1 branch=$2 repo=${3:-.}
 refuse() { echo "error: $*; nothing deleted"; exit 1; }
@@ -40,13 +41,12 @@ in_merged_pr() {
   git merge-base --is-ancestor "$1" "$oid"
 }
 
-errf=$(mktemp) || fail "mktemp failed"
-prs=$(gh pr list --head "$branch" --state all --json state,headRefOid --jq '.[] | .state + " " + .headRefOid' 2>"$errf")
-rc=$?; err=$(head -1 "$errf"); rm -f "$errf"
-[ $rc = 0 ] || refuse "gh pr list --head $branch failed: $err"
-echo "$prs" | grep -q '^OPEN ' && refuse "a PR of $branch is open"
-oid=$(echo "$prs" | awk '$1 == "MERGED" {print $2; exit}')
-[ -n "$oid" ] || refuse "no PR of $branch is merged (found: $(echo "$prs" | awk 'NF {print $1}' | tr '\n' ' ' | sed 's/ *$//'))"
+oid=$(merged_pr "$branch" headRefOid)
+case $? in
+  0) ;;
+  1) refuse "$oid" ;;
+  *) refuse "gh pr list --head $branch failed: $oid" ;;
+esac
 
 has_branch=0
 if git rev-parse -q --verify "refs/heads/$branch" >/dev/null; then
