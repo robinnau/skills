@@ -146,6 +146,7 @@ How the user works with the agents, one JSON line per item in `work-log/<YYYY-MM
 | Commit, PR, In review, the PR's watch (conflicts, review comments), Done after merge | [skills/send/SKILL.md](skills/send/SKILL.md) |
 | After-merge cleanup: the Done operation | [skills/send/SKILL.md § Merged](skills/send/SKILL.md) |
 | After-merge cleanup: worktree, branches, ticket files | [skills/send/cleanup.sh](skills/send/cleanup.sh) |
+| A branch's merged PR (merged and none open), for the cleanup and `/brief`'s offer of it | [skills/send/pr.sh](skills/send/pr.sh) |
 | Wiki and issue comment at session end | [skills/wrap/SKILL.md](skills/wrap/SKILL.md) |
 | The work log: its file, its lines, what is kept | [skills/work/log.sh](skills/work/log.sh) (`--help`) |
 | Steers and decisions, the work log's content rule | [skills/wrap/SKILL.md](skills/wrap/SKILL.md) |

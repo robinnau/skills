@@ -23,11 +23,10 @@ set -uo pipefail
 [ $# -eq 0 ] || { echo "usage: merged.sh" >&2; exit 2; }
 skills=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 . "$skills"/setup/patterns.sh
+. "$skills"/send/pr.sh
 
 entries=$("$skills"/setup/config.sh list)
 [ -n "$entries" ] || { echo "none: no registered repos (~/.claude/work/repos); /setup in a repo adds it"; exit 0; }
-errf=$(mktemp) || { echo "error: mktemp failed"; exit 0; }
-trap 'rm -f "$errf"' EXIT
 
 pairs=
 while IFS= read -r entry; do
@@ -44,11 +43,12 @@ while IFS= read -r main; do
   branches=$(git -C "$main" for-each-ref --format='%(refname:short)' $(printf 'refs/heads/%s/ ' $prefixes))
   while IFS= read -r branch; do
     key=$(ticket_key "$branch" "$prefixes") || continue
-    prs=$(cd "$main" && gh pr list --head "$branch" --state all --json state,url --jq '.[] | .state + " " + .url' </dev/null 2>"$errf") \
-      || { echo "error: gh pr list --head $branch failed in $main: $(head -1 "$errf")"; continue; }
-    grep -q '^OPEN ' <<<"$prs" && continue
-    url=$(awk '$1 == "MERGED" {print $2; exit}' <<<"$prs")
-    [ -n "$url" ] && echo "merged: $key $branch $url $main"
+    url=$(cd "$main" && merged_pr "$branch" url)
+    case $? in
+      0) echo "merged: $key $branch $url $main" ;;
+      1) ;;
+      *) echo "error: gh pr list --head $branch failed in $main: $url" ;;
+    esac
   done <<<"$branches"
 done <<<"$(cut -f1 <<<"$pairs" | awk '!s[$0]++')"
 exit 0
